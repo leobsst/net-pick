@@ -1,0 +1,26 @@
+// Shared settings. Pick the team in Xcode (Signing & Capabilities), or in
+// Config/Local.xcconfig, ignored by Git: DEVELOPMENT_TEAM = XXXXXXXXXX
+#include? "Local.xcconfig"
+
+// Placeholder, not to be edited: a release takes its number from its GitHub tag.
+MARKETING_VERSION = 0.0.0
+// macOS only replaces an installed extension when this number changes.
+CURRENT_PROJECT_VERSION = 1
+
+NETPICK_BUNDLE_ID = app.netpick.desktop
+NETPICK_GROUP = $(TeamIdentifierPrefix)app.netpick
+
+SDKROOT = macosx
+MACOSX_DEPLOYMENT_TARGET = 15.0
+SWIFT_VERSION = 5.0
+SWIFT_STRICT_CONCURRENCY = complete
+CODE_SIGN_STYLE = Automatic
+ENABLE_HARDENED_RUNTIME = YES
+GENERATE_INFOPLIST_FILE = NO
+ALWAYS_SEARCH_USER_PATHS = NO
+CLANG_ENABLE_MODULES = YES
+DEAD_CODE_STRIPPING = YES
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+DEVELOPMENT_LANGUAGE = en
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+SWIFT_EMIT_LOC_STRINGS = YES

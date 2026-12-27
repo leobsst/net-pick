@@ -1,0 +1,6 @@
+/target
+/dist
+/build
+/macos/Config/Local.xcconfig
+xcuserdata/
+.DS_Store

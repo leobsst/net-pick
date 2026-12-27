@@ -1,0 +1,412 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4E5000000000000000000018 /* app.netpick.desktop.proxy.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 4E500000000000000000000D; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4E500000000000000000001A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4E5000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4E500000000000000000000A;
+			remoteInfo = NetPickProxy;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4E5000000000000000000017 /* Embed System Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(SYSTEM_EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				4E5000000000000000000018 /* app.netpick.desktop.proxy.systemextension in Embed System Extensions */,
+			);
+			name = "Embed System Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		4E500000000000000000000C /* NetPick.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NetPick.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E500000000000000000000D /* app.netpick.desktop.proxy.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = app.netpick.desktop.proxy.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E500000000000000000000E /* NetPickTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NetPickTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E5000000000000000000027 /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4E5000000000000000000005 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		4E5000000000000000000006 /* Proxy */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Proxy;
+			sourceTree = "<group>";
+		};
+		4E5000000000000000000007 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		4E5000000000000000000008 /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4E5000000000000000000011 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000013 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000016 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4E5000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				4E5000000000000000000005 /* App */,
+				4E5000000000000000000006 /* Proxy */,
+				4E5000000000000000000007 /* Shared */,
+				4E5000000000000000000008 /* Tests */,
+				4E5000000000000000000004 /* Config */,
+				4E5000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4E5000000000000000000004 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				4E5000000000000000000027 /* Project.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		4E5000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4E500000000000000000000C /* NetPick.app */,
+				4E500000000000000000000D /* app.netpick.desktop.proxy.systemextension */,
+				4E500000000000000000000E /* NetPickTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4E5000000000000000000009 /* NetPick */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E500000000000000000001E /* NetPick */;
+			buildPhases = (
+				4E500000000000000000000F /* Sources */,
+				4E5000000000000000000011 /* Frameworks */,
+				4E5000000000000000000010 /* Resources */,
+				4E5000000000000000000017 /* Embed System Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4E5000000000000000000019 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4E5000000000000000000005 /* App */,
+				4E5000000000000000000007 /* Shared */,
+			);
+			name = NetPick;
+			productName = NetPick;
+			productReference = 4E500000000000000000000C;
+			productType = "com.apple.product-type.application";
+		};
+		4E500000000000000000000A /* NetPickProxy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E5000000000000000000021 /* NetPickProxy */;
+			buildPhases = (
+				4E5000000000000000000012 /* Sources */,
+				4E5000000000000000000013 /* Frameworks */,
+				4E5000000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4E5000000000000000000006 /* Proxy */,
+				4E5000000000000000000007 /* Shared */,
+			);
+			name = NetPickProxy;
+			productName = NetPickProxy;
+			productReference = 4E500000000000000000000D;
+			productType = "com.apple.product-type.system-extension";
+		};
+		4E500000000000000000000B /* NetPickTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E5000000000000000000024 /* NetPickTests */;
+			buildPhases = (
+				4E5000000000000000000015 /* Sources */,
+				4E5000000000000000000016 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4E5000000000000000000007 /* Shared */,
+				4E5000000000000000000008 /* Tests */,
+			);
+			name = NetPickTests;
+			productName = NetPickTests;
+			productReference = 4E500000000000000000000E;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4E5000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+			};
+			buildConfigurationList = 4E500000000000000000001B /* NetPick */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				fr,
+				Base,
+			);
+			mainGroup = 4E5000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4E5000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4E5000000000000000000009 /* NetPick */,
+				4E500000000000000000000A /* NetPickProxy */,
+				4E500000000000000000000B /* NetPickTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4E5000000000000000000010 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4E500000000000000000000F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000012 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4E5000000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4E500000000000000000000A /* NetPickProxy */;
+			targetProxy = 4E500000000000000000001A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4E500000000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4E5000000000000000000027 /* Project.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4E500000000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4E5000000000000000000027 /* Project.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		4E500000000000000000001F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NETPICK_BUNDLE_ID)";
+				PRODUCT_NAME = NetPick;
+			};
+			name = Debug;
+		};
+		4E5000000000000000000020 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NETPICK_BUNDLE_ID)";
+				PRODUCT_NAME = NetPick;
+			};
+			name = Release;
+		};
+		4E5000000000000000000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Proxy.entitlements;
+				INFOPLIST_FILE = "Config/Proxy-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				OTHER_LDFLAGS = "-lbsm";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NETPICK_BUNDLE_ID).proxy";
+				PRODUCT_MODULE_NAME = NetPickProxy;
+				PRODUCT_NAME = "$(PRODUCT_BUNDLE_IDENTIFIER)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		4E5000000000000000000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Proxy.entitlements;
+				INFOPLIST_FILE = "Config/Proxy-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				OTHER_LDFLAGS = "-lbsm";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NETPICK_BUNDLE_ID).proxy";
+				PRODUCT_MODULE_NAME = NetPickProxy;
+				PRODUCT_NAME = "$(PRODUCT_BUNDLE_IDENTIFIER)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		4E5000000000000000000025 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NETPICK_BUNDLE_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		4E5000000000000000000026 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NETPICK_BUNDLE_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4E500000000000000000001B /* NetPick */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E500000000000000000001C /* Debug */,
+				4E500000000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E500000000000000000001E /* NetPick */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E500000000000000000001F /* Debug */,
+				4E5000000000000000000020 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E5000000000000000000021 /* NetPickProxy */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E5000000000000000000022 /* Debug */,
+				4E5000000000000000000023 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E5000000000000000000024 /* NetPickTests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E5000000000000000000025 /* Debug */,
+				4E5000000000000000000026 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4E5000000000000000000001 /* Project object */;
+}

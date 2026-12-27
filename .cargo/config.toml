@@ -1,0 +1,4 @@
+# Runtime C lié dans l'exécutable : sinon netpick.exe exige le « Visual C++
+# Redistributable », absent d'une installation neuve de Windows.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
