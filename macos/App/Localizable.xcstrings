@@ -839,6 +839,16 @@
         }
       }
     },
+    "Rules turn on as soon as your Mac is online." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les règles s’activeront dès que votre Mac sera connecté."
+          }
+        }
+      }
+    },
     "Search apps" : {
       "localizations" : {
         "fr" : {
@@ -1095,6 +1105,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilisée par %@"
+          }
+        }
+      }
+    },
+    "Waiting for a network" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente d’un réseau"
           }
         }
       }

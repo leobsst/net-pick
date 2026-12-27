@@ -1,5 +1,6 @@
 //  Installs the network extension, starts it and talks to it.
 
+import Network
 import NetworkExtension
 import Observation
 import Synchronization
@@ -12,6 +13,8 @@ final class ProxyController: NSObject {
         case starting
         /// macOS is waiting for the user's approval in System Settings.
         case awaitingApproval
+        /// The rules turn on as soon as the Mac is online.
+        case awaitingNetwork
         case running
         case failed(String)
     }
@@ -38,7 +41,12 @@ final class ProxyController: NSObject {
             self, selector: #selector(statusChanged), name: .NEVPNStatusDidChange, object: nil)
     }
 
-    var isBusy: Bool { phase == .starting || phase == .awaitingApproval || phase == .running }
+    var isBusy: Bool {
+        switch phase {
+        case .starting, .awaitingApproval, .awaitingNetwork, .running: true
+        case .stopped, .failed: false
+        }
+    }
 
     private var status: NEVPNStatus { manager?.connection.status ?? .invalid }
 
@@ -102,6 +110,19 @@ final class ProxyController: NSObject {
         guard mine == attempt else { return }
         let rules = try JSONEncoder().encode(latest)
         try manager.connection.startVPNTunnel(options: [Identifiers.configOption: rules as NSData])
+        Task { await confirmLaunch(mine) }
+    }
+
+    /// Without a network, macOS gives up within milliseconds: too fast for
+    /// `connecting` to be notified, so `follow` can't tell the start failed.
+    private func confirmLaunch(_ mine: Int) async {
+        while true {
+            try? await Task.sleep(for: .seconds(1))
+            guard mine == attempt, phase == .starting, !launched else { return }
+            if status == .disconnected, let error = await lastDisconnectError(), mine == attempt, !launched {
+                return await recover(from: error)
+            }
+        }
     }
 
     private func fail(_ error: any Error) {
@@ -132,24 +153,54 @@ final class ProxyController: NSObject {
 
     private func stoppedUnexpectedly() async {
         let mine = attempt
-        let error: (any Error)? = await withCheckedContinuation { done in
-            guard let connection = manager?.connection else { return done.resume(returning: nil) }
-            connection.fetchLastDisconnectError { done.resume(returning: $0) }
-        }
+        let error = await lastDisconnectError()
         guard mine == attempt, status == .disconnected else { return }
         guard let error else {
             // No error: stop requested in System Settings.
             stop()
             return onExternalStop()
         }
-        if retried { return fail(error) }
-        (retried, phase) = (true, .starting)
+        await recover(from: error)
+    }
+
+    private func lastDisconnectError() async -> (any Error)? {
+        await withCheckedContinuation { done in
+            guard let connection = manager?.connection else { return done.resume(returning: nil) }
+            connection.fetchLastDisconnectError { done.resume(returning: $0) }
+        }
+    }
+
+    /// Tries once more, or as soon as there is a network if that was the cause:
+    /// when NetPick opens at login, the Mac often isn't online yet.
+    private func recover(from error: any Error) async {
+        let isOffline = Self.isOffline(error)
+        if !isOffline {
+            if retried { return fail(error) }
+            retried = true
+        }
+        // The start that failed may still be watched: this one replaces it.
+        attempt += 1
+        let mine = attempt
+        phase = isOffline ? .awaitingNetwork : .starting
         do {
             try await Task.sleep(for: .seconds(2))
+            if isOffline { await Self.networkAvailable() }
+            guard mine == attempt else { return }
+            phase = .starting
             try await connect(mine)
         } catch {
             if mine == attempt { fail(error) }
         }
+    }
+
+    private nonisolated static func networkAvailable() async {
+        for await path in NWPathMonitor() where path.status == .satisfied { return }
+    }
+
+    private static func isOffline(_ error: any Error) -> Bool {
+        let error = error as NSError
+        return error.domain == NEVPNConnectionErrorDomain
+            && error.code == NEVPNConnectionError.noNetworkAvailable.rawValue
     }
 
     // MARK: Messages

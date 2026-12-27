@@ -88,7 +88,7 @@ struct MainView: View {
         .onChange(of: store.proxy.phase) { _, phase in
             switch phase {
             case .awaitingApproval, .failed: withAnimation { columns = .all }
-            case .stopped, .starting, .running: break
+            case .stopped, .starting, .awaitingNetwork, .running: break
             }
         }
         // Minimum window size, whatever the content.
@@ -114,6 +114,7 @@ extension ProxyController.Phase {
         case .stopped: String(localized: "Rules inactive")
         case .starting: String(localized: "Turning on…")
         case .awaitingApproval: String(localized: "Approval needed")
+        case .awaitingNetwork: String(localized: "Waiting for a network")
         case .running: String(localized: "Rules active")
         case .failed: String(localized: "Couldn’t turn on")
         }
@@ -124,6 +125,7 @@ extension ProxyController.Phase {
         case .stopped: String(localized: "macOS picks the interfaces.")
         case .starting, .running: nil
         case .awaitingApproval: String(localized: "Allow the NetPick network extension in System Settings.")
+        case .awaitingNetwork: String(localized: "Rules turn on as soon as your Mac is online.")
         case .failed(let reason): reason
         }
     }
@@ -164,7 +166,7 @@ private struct StatusPanel: View {
         switch phase {
         case .running: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
         case .stopped: Image(systemName: "pause.circle").foregroundStyle(.secondary)
-        case .starting: LoadingAnimation()
+        case .starting, .awaitingNetwork: LoadingAnimation()
         case .awaitingApproval: Image(systemName: "hand.raised.fill").foregroundStyle(.orange)
         case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
         }
