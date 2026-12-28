@@ -43,6 +43,7 @@ struct MainView: View {
 
     var body: some View {
         @Bindable var store = store
+        @Bindable var updater = store.updater
         NavigationSplitView(columnVisibility: Binding { columns } set: { setColumns($0) }) {
             List(Page.allCases, selection: $store.page) { page in
                 Label(page.title, systemImage: page.symbol)
@@ -54,7 +55,11 @@ struct MainView: View {
             .safeAreaInset(edge: .bottom) {
                 // Minimum width: while the sidebar unfolds, a message broken at
                 // every word would send the layout into a loop.
-                StatusPanel().padding(10).frame(minWidth: Self.sidebarWidth)
+                VStack(spacing: 8) {
+                    UpdateNotice()
+                    StatusPanel()
+                }
+                .padding(10).frame(minWidth: Self.sidebarWidth)
             }
             .navigationSplitViewColumnWidth(min: Self.sidebarWidth, ideal: 250, max: 320)
         } detail: {
@@ -97,6 +102,7 @@ struct MainView: View {
         } message: {
             Text(store.problem ?? "")
         }
+        .sheet(isPresented: $updater.isShown) { UpdateSheet() }
     }
 
     private func setColumns(_ visibility: NavigationSplitViewVisibility) {

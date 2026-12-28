@@ -30,6 +30,18 @@ struct SettingsPage: View {
                     help: "Restores the rules after your Mac restarts.",
                     isOn: Binding { opensAtLogin } set: { setOpensAtLogin($0) })
             }
+            Section("Updates") {
+                LabeledContent {
+                    Button("Check for Updates…") { store.updater.show() }
+                } label: {
+                    Text("Version \(store.updater.installedVersion)")
+                    Text(store.updater.summary)
+                }
+                ExplainedToggle(
+                    title: "Check automatically",
+                    help: "Every 6 hours, on GitHub. Nothing is installed without your consent.",
+                    isOn: $preferences.checksForUpdates)
+            }
             Section("Good to know") {
                 Note("house", "Rules don’t apply to the local network: printers, shared folders and your router stay reachable.")
                 Note("globe", "macOS resolves domain names (DNS) for all apps through the network it has chosen, even with a kill switch.")

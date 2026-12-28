@@ -60,6 +60,7 @@ final class Store {
 
     let proxy = ProxyController()
     let preferences = Preferences()
+    let updater = Updater()
     private(set) var config = Config()
     /// Latest measurements shown on screen.
     private(set) var measures = Measures()
@@ -142,10 +143,24 @@ final class Store {
         }
     }
 
+    // MARK: Update
+
+    /// The rules stop while the app is replaced. The new version turns them back
+    /// on, from the user's last choice.
+    func installUpdate() async {
+        let wasActive = isActive
+        await updater.install {
+            if isActive { await proxy.stopAndWait() }
+        } resume: {
+            if wasActive { proxy.start(config) }
+        }
+    }
+
     // MARK: Measurements
 
     func run() async {
         if await proxy.isStillRunning() || preferences.rulesActive { isActive = true }
+        Task { await updater.run(preferences) }
         Task { installed = await Task.detached { InstalledApps.list() }.value }
         while !Task.isCancelled {
             let known = isWindowVisible || latest.ticks.isMultiple(of: 10) ? nil : names

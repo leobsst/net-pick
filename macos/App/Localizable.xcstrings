@@ -218,6 +218,16 @@
         }
       }
     },
+    "Built on this Mac: this copy doesn’t update itself." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compilée sur ce Mac : cette copie ne se met pas à jour."
+          }
+        }
+      }
+    },
     "By connection" : {
       "localizations" : {
         "fr" : {
@@ -248,12 +258,62 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
     "Cellular" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cellulaire"
+          }
+        }
+      }
+    },
+    "Check Again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier à nouveau"
+          }
+        }
+      }
+    },
+    "Check automatically" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier automatiquement"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des mises à jour…"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
           }
         }
       }
@@ -284,6 +344,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choix de macOS"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
           }
         }
       }
@@ -388,6 +458,16 @@
         }
       }
     },
+    "Downloading…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement…"
+          }
+        }
+      }
+    },
     "Each new connection uses the next interface. Best for combining speeds in multi-part downloads." : {
       "localizations" : {
         "fr" : {
@@ -408,6 +488,16 @@
         }
       }
     },
+    "Every 6 hours, on GitHub. Nothing is installed without your consent." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les 6 heures, sur GitHub. Rien n’est installé sans votre accord."
+          }
+        }
+      }
+    },
     "Fallback interface" : {
       "localizations" : {
         "fr" : {
@@ -424,6 +514,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kill switch général"
+          }
+        }
+      }
+    },
+    "GitHub" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NetPick"
+          }
+        }
+      }
+    },
+    "GitHub answered with an error (code %lld)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub a répondu par une erreur (code %lld)."
+          }
+        }
+      }
+    },
+    "GitHub is receiving too many requests from your network. Try again later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub reçoit trop de requêtes depuis votre réseau. Réessayez plus tard."
           }
         }
       }
@@ -478,6 +598,26 @@
         }
       }
     },
+    "Install and Reopen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer et rouvrir"
+          }
+        }
+      }
+    },
+    "Installing…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation…"
+          }
+        }
+      }
+    },
     "Interfaces" : {
       "localizations" : {
         "fr" : {
@@ -504,6 +644,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kill switch"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
           }
         }
       }
@@ -578,6 +728,66 @@
         }
       }
     },
+    "NetPick %@ is available" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NetPick %@ est disponible"
+          }
+        }
+      }
+    },
+    "NetPick %@ is available." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NetPick %@ est disponible."
+          }
+        }
+      }
+    },
+    "NetPick can’t replace itself in its current folder. Download the new version from GitHub and install it by hand." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NetPick ne peut pas se remplacer dans son dossier actuel. Téléchargez la nouvelle version sur GitHub et installez-la à la main."
+          }
+        }
+      }
+    },
+    "NetPick closes, then reopens in the new version." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NetPick se ferme, puis se rouvre dans la nouvelle version."
+          }
+        }
+      }
+    },
+    "NetPick closes, then reopens in the new version. Meanwhile, for a few seconds, rules and kill switches don’t apply." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NetPick se ferme, puis se rouvre dans la nouvelle version. Entre-temps, pendant quelques secondes, les règles et les kill switches ne s’appliquent pas."
+          }
+        }
+      }
+    },
+    "NetPick Updates" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour de NetPick"
+          }
+        }
+      }
+    },
     "NetPick: %@" : {
       "localizations" : {
         "fr" : {
@@ -644,6 +854,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune"
+          }
+        }
+      }
+    },
+    "Not checked yet." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore vérifié."
           }
         }
       }
@@ -989,6 +1209,46 @@
         }
       }
     },
+    "The check failed: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vérification a échoué : %@"
+          }
+        }
+      }
+    },
+    "The downloaded app doesn’t have NetPick’s signature. It wasn’t installed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’application téléchargée ne porte pas la signature de NetPick. Elle n’a pas été installée."
+          }
+        }
+      }
+    },
+    "The downloaded disk image can’t be read." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’image disque téléchargée est illisible."
+          }
+        }
+      }
+    },
+    "The last check failed: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dernière vérification a échoué : %@"
+          }
+        }
+      }
+    },
     "The network configuration wasn’t allowed." : {
       "localizations" : {
         "fr" : {
@@ -1005,6 +1265,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette copie de NetPick n’est pas signée pour installer son extension réseau (code %lld)."
+          }
+        }
+      }
+    },
+    "This version needs macOS %@ or later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version demande macOS %@ ou plus récent."
           }
         }
       }
@@ -1089,6 +1359,36 @@
         }
       }
     },
+    "Up to date, checked at %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À jour, vérifié à %@."
+          }
+        }
+      }
+    },
+    "Update to NetPick %@…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer à NetPick %@…"
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour"
+          }
+        }
+      }
+    },
     "USB tethering" : {
       "localizations" : {
         "fr" : {
@@ -1109,12 +1409,32 @@
         }
       }
     },
+    "Version %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
     "Waiting for a network" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "En attente d’un réseau"
+          }
+        }
+      }
+    },
+    "What’s new in %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés de la version %@"
           }
         }
       }

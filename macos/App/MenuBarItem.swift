@@ -7,10 +7,11 @@ import Observation
 final class MenuBarItem: NSObject, NSMenuDelegate {
     private let store: Store
     private let open: (Page?) -> Void
+    private let openUpdates: () -> Void
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    init(store: Store, open: @escaping (Page?) -> Void) {
-        (self.store, self.open) = (store, open)
+    init(store: Store, open: @escaping (Page?) -> Void, openUpdates: @escaping () -> Void) {
+        (self.store, self.open, self.openUpdates) = (store, open, openUpdates)
         super.init()
         let image = NSImage(resource: .menuBar)
         image.size = NSSize(width: 18, height: 18)
@@ -42,6 +43,9 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         default: menu.addItem(withTitle: store.proxy.phase.title, action: nil, keyEquivalent: "")
         }
         menu.addItem(.separator())
+        if let update = store.updater.available {
+            add(String(localized: "Update to NetPick \(update.version.description)…"), to: menu) { [openUpdates] in openUpdates() }
+        }
         add(String(localized: "Open NetPick"), to: menu) { [open] in open(nil) }
         add(String(localized: "Settings…"), to: menu) { [open] in open(.settings) }
         menu.addItem(.separator())

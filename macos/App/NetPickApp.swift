@@ -9,6 +9,9 @@ struct NetPickApp: App {
         // background. SwiftUI requires a scene: this one is never shown.
         Settings { EmptyView() }
             .commands {
+                CommandGroup(after: .appInfo) {
+                    Button("Check for Updates…") { delegate.showUpdates() }
+                }
                 CommandGroup(replacing: .appSettings) {
                     Button("Settings…") { delegate.show(.settings) }.keyboardShortcut(",")
                 }

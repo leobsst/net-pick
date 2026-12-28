@@ -14,6 +14,10 @@ final class Preferences {
     var runsInBackground = stored("runInBackground", default: true) {
         didSet { UserDefaults.standard.set(runsInBackground, forKey: "runInBackground") }
     }
+    /// Looks for new versions without being asked.
+    var checksForUpdates = stored("checkForUpdates", default: true) {
+        didSet { UserDefaults.standard.set(checksForUpdates, forKey: "checkForUpdates") }
+    }
     /// The user's last choice, restored at the next launch.
     var rulesActive = stored("rulesActive", default: false) {
         didSet { UserDefaults.standard.set(rulesActive, forKey: "rulesActive") }

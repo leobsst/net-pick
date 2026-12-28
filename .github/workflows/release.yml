@@ -113,6 +113,7 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           tar -xf NetPick.tar
+          # The app looks for this name to update itself (macos/App/Release.swift).
           suffix=
           [ -n "${CODESIGN_IDENTITY:-}" ] || suffix=-unsigned
           scripts/package-macos.sh NetPick.app "out/NetPick-$VERSION-macos$suffix.dmg"

@@ -9,7 +9,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private lazy var window = makeWindow()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        menuBar = MenuBarItem(store: store) { [weak self] in self?.show($0) }
+        menuBar = MenuBarItem(store: store) { [weak self] in
+            self?.show($0)
+        } openUpdates: { [weak self] in
+            self?.showUpdates()
+        }
         if Self.wasOpenedAtLogin, store.preferences.runsInBackground {
             NSApp.setActivationPolicy(.accessory)
         } else {
@@ -23,6 +27,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.setActivationPolicy(.regular)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
+    }
+
+    func showUpdates() {
+        show()
+        store.updater.show()
     }
 
     /// Reopening the app is the only way to the window when it runs in the

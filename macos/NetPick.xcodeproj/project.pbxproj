@@ -41,9 +41,22 @@
 		4E5000000000000000000027 /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4E5000000000000000000028 /* Exceptions for "App" folder in "NetPickTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Release.swift,
+			);
+			target = 4E500000000000000000000B /* NetPickTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4E5000000000000000000005 /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4E5000000000000000000028 /* Exceptions for "App" folder in "NetPickTests" target */,
+			);
 			path = App;
 			sourceTree = "<group>";
 		};

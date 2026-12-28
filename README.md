@@ -13,6 +13,7 @@ and use several networks at the same time.
 - Choice of the default interface
 - Live view of apps and the networks they use
 - Speed charts, for all interfaces together or one at a time
+- Updates from the app, with the notes of each new version
 
 macOS 15 or later, Apple silicon and Intel. The app is in English and French, and follows
 the language of your Mac. The Windows version is [on hold](docs/windows.md).
@@ -63,6 +64,11 @@ Until it finishes, the release is public without any files.
 When run manually from a branch, the workflow does the same without creating a release: use
 this to try out signing. The app is then numbered 0.0.0, like local builds.
 
+NetPick installs new versions itself and shows the notes of their GitHub release: write what
+changes for the user there, in Markdown. It ignores drafts, pre-releases and releases without
+a signed `NetPick-<version>-macos.dmg`. The repository must be public: the app isn't signed in
+to GitHub.
+
 Without a certificate, the disk image has the `-unsigned` suffix and its network extension
 can't be installed.
 
@@ -109,6 +115,15 @@ environments.
 
 When a network appears or disappears, connections that no longer match the rules are closed so
 that the app reconnects through the right interface.
+
+### Updates
+
+NetPick looks for new versions when it opens, then every 6 hours ("Check automatically" setting).
+It asks `git.blam-prod.fr/netpick`, which redirects to this repository, then GitHub if that fails.
+
+The user starts the installation. NetPick downloads the disk image and checks that the app has the
+announced version and the same identifier and Apple developer as itself. It then stops the rules,
+replaces itself and reopens. A local build, numbered 0.0.0, doesn't update itself.
 
 ## Limitations
 
