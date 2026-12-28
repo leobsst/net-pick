@@ -1,5 +1,5 @@
 # Checks every pull request:
-#   - macos: builds the app and its network extension, and runs their tests;
+#   - macos: builds the app and its network extension, runs their tests, and checks that every text is translated;
 #   - windows: type-checks the Windows version (docs/windows.md) with the crates of Cargo.lock.
 # When both pass, a Dependabot pull request goes on to dependabot-auto-merge.yml.
 name: ci
@@ -22,11 +22,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Same command as in release.yml
+      # Same commands as in release.yml
       - name: Test
         run: |
           xcodebuild test -quiet -project macos/NetPick.xcodeproj -scheme NetPick \
             -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/test CODE_SIGNING_ALLOWED=NO
+      # From the texts the build above found in the code
+      - name: Translations
+        run: scripts/check-translations.sh build/test
 
   windows:
     runs-on: windows-latest

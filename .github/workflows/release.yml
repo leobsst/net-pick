@@ -43,6 +43,9 @@ jobs:
         run: |
           xcodebuild test -quiet -project macos/NetPick.xcodeproj -scheme NetPick \
             -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/test CODE_SIGNING_ALLOWED=NO
+      # From the texts the build above found in the code
+      - name: Translations
+        run: scripts/check-translations.sh build/test
       - name: Build
         env:
           VERSION: ${{ steps.read.outputs.version }}

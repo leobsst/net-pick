@@ -44,10 +44,24 @@ Tests: `xcodebuild test -project macos/NetPick.xcodeproj -scheme NetPick CODE_SI
 
 ### Translations
 
-English is the source language. The text lives in `macos/App/Localizable.xcstrings`: open it
-in Xcode to edit a translation or add a language. Building in Xcode adds new strings to it.
+NetPick follows the language of the system, or else speaks English. Code, comments and
+documentation are in English; everything the user reads is in English and in French.
 
-To try a language: `open dist/NetPick.app --args -AppleLanguages '(fr)'`
+- **macOS**: the text lives in `macos/App/Localizable.xcstrings`, with English as the source
+  language. Open it in Xcode to edit a translation or add a language. Building in Xcode adds new
+  strings to it.
+- **Windows**: each language is a file of `src/i18n`. The code doesn't compile while a text is
+  missing from one of them.
+
+The `ci` and `release` workflows fail if a text of the macOS app isn't translated. To check it
+yourself:
+
+```sh
+xcodebuild build -project macos/NetPick.xcodeproj -scheme NetPick -derivedDataPath build/check CODE_SIGNING_ALLOWED=NO
+scripts/check-translations.sh build/check
+```
+
+To try a language on macOS: `open dist/NetPick.app --args -AppleLanguages '(fr)'`
 
 ## Publish a release
 
