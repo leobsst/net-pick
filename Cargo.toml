@@ -6,7 +6,7 @@ description = "Choisir quelle application utilise quelle interface réseau"
 
 [dependencies]
 anyhow = "1"
-dirs = "6"
+dirs = "7"
 etherparse = "0.21"
 getrandom = "0.4"
 gpui = "0.3"
