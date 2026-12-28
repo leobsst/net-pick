@@ -140,3 +140,11 @@ replaces itself and reopens. A local build, numbered 0.0.0, doesn't update itsel
   one app has a kill switch or is blocked.
 - **Speed per app**: only measured for apps relayed by NetPick.
 - **Ping**: not supported, it always follows the network chosen by macOS.
+
+## License
+
+Copyright (c) 2026 LEOBSST, B.L.A.M. PRODUCTION
+
+NetPick is free software, distributed under the [GNU General Public License, version 3](LICENSE.md),
+without any warranty. You may use, change and share it. If you distribute it, changed or not, you
+must provide its source code under the same license.
