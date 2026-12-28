@@ -253,6 +253,10 @@ final class Store {
         (activity, lastReport) = (next, (now, report))
     }
 
+    // MARK: Navigation
+
+    func showRule(of app: AppID) { (selectedApp, page) = (app, .applications) }
+
     // MARK: Reading
 
     var host: Host { measures.host }

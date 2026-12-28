@@ -65,12 +65,56 @@ private struct InterfaceCard: View {
         if apps.isEmpty {
             Text("No connected apps.").font(.callout).foregroundStyle(.secondary)
         } else {
-            HStack(spacing: 6) {
-                ForEach(apps.prefix(12), id: \.id) { AppIcon(app: $0.id, size: 22).help($0.name) }
-                if apps.count > 12 { Text(verbatim: "+ \(apps.count - 12)").foregroundStyle(.secondary) }
+            HStack(spacing: 0) {
+                ForEach(apps.prefix(12), id: \.id) { UserIcon(app: $0.id, name: $0.name) }
+                if apps.count > 12 {
+                    Text(verbatim: "+ \(apps.count - 12)").foregroundStyle(.secondary).padding(.leading, 3)
+                }
             }
-            .accessibilityElement()
+            .padding(-UserIcon.margin)
+            .accessibilityElement(children: .contain)
             .accessibilityLabel("Used by \(apps.map(\.name).formatted())")
         }
+    }
+}
+
+/// App that uses the interface: its name on hover, its rule on click.
+private struct UserIcon: View {
+    /// Around the icon, for the hover background.
+    static let margin: CGFloat = 3
+
+    @Environment(Store.self) private var store
+    var app: AppID
+    var name: String
+    @State private var isHovered = false
+
+    var body: some View {
+        Button {
+            store.showRule(of: app)
+        } label: {
+            AppIcon(app: app, size: 22)
+                .padding(Self.margin)
+                .background(isHovered ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 6))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        // Not `help`: the page is redrawn every second, and a system tooltip may
+        // never get the time to show.
+        .overlay(alignment: .topLeading) {
+            if isHovered { tooltip.alignmentGuide(.top) { $0[.bottom] + 4 } }
+        }
+        .accessibilityLabel(name)
+        .accessibilityHint("Shows the app’s rule")
+    }
+
+    private var tooltip: some View {
+        Text(name)
+            .font(.callout).lineLimit(1).fixedSize()
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(.regularMaterial, in: .rect(cornerRadius: 6))
+            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.quaternary) }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

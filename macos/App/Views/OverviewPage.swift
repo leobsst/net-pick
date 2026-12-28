@@ -72,7 +72,7 @@ private struct UserRow: View {
 
     var body: some View {
         Button {
-            (store.selectedApp, store.page) = (app.id, .applications)
+            store.showRule(of: app.id)
         } label: {
             HStack(spacing: 10) {
                 AppIcon(app: app.id)
