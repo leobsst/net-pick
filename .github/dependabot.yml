@@ -1,0 +1,29 @@
+# Updates of the crates and of the actions, weekly. Security updates come on their own, whenever an advisory is
+# published (Settings › Code security › Dependabot security updates).
+# The macOS app has no package dependency: the crates are those of the Windows version (docs/windows.md).
+version: 2
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+    groups:
+      gpui:
+        patterns:
+          - "gpui"
+          - "gpui_*"
+    # A version is proposed two days after its release at the earliest
+    cooldown:
+      default-days: 2
+
+  # Minor and patch updates are merged automatically once the CI passes (workflows/dependabot-auto-merge.yml)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+    cooldown:
+      default-days: 2
