@@ -86,7 +86,8 @@ private struct AppRow: View {
     private var summary: String? {
         if let rule = store.config.rules[app] {
             if rule.blocked { return String(localized: "Network blocked") }
-            return rule.interfaces.map(store.label).joined(separator: " + ") + (rule.killSwitch ? " · kill switch" : "")
+            let names = rule.interfaces.map(store.label).joined(separator: " + ")
+            return rule.killSwitch ? String(localized: "\(names) · kill switch") : names
         }
         let used = store.activity[app]?.links.filter { $0.flows > 0 } ?? []
         return used.isEmpty ? nil : used.map { store.label(of: $0.interface) }.joined(separator: " + ")

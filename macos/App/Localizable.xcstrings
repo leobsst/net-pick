@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ · kill switch" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · kill switch"
+          }
+        }
+      }
+    },
     "%@ ago" : {
       "localizations" : {
         "fr" : {
@@ -523,7 +533,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NetPick"
+            "value" : "GitHub"
           }
         }
       }
