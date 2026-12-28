@@ -1,0 +1,48 @@
+# Checks every pull request:
+#   - macos: builds the app and its network extension, and runs their tests;
+#   - windows: type-checks the Windows version (docs/windows.md) with the crates of Cargo.lock.
+# When both pass, a Dependabot pull request goes on to dependabot-auto-merge.yml.
+name: ci
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Same command as in release.yml
+      - name: Test
+        run: |
+          xcodebuild test -quiet -project macos/NetPick.xcodeproj -scheme NetPick \
+            -destination "platform=macOS,arch=$(uname -m)" -derivedDataPath build/test CODE_SIGNING_ALLOWED=NO
+
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check
+        run: cargo check --locked --all-targets
+
+  merge:
+    needs: [macos, windows]
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/dependabot-auto-merge.yml

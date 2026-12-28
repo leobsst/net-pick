@@ -1,0 +1,28 @@
+# Merges the minor and patch updates of the actions that Dependabot proposes. Called by ci.yml once its checks pass.
+# Major updates and all crate updates are merged by hand: most crates are in 0.x, where a minor version can change
+# anything, and the CI only checks that they compile.
+name: dependabot-auto-merge
+on: workflow_call
+
+permissions: {}
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Read the update
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Merge minor and patch updates of the actions
+        if: >-
+          steps.metadata.outputs.package-ecosystem == 'github_actions' &&
+          (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-patch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          CHECKED_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge --merge --match-head-commit "$CHECKED_COMMIT" "$PR_URL"
