@@ -8,7 +8,7 @@ description = "Choisir quelle application utilise quelle interface réseau"
 anyhow = "1"
 dirs = "6"
 etherparse = "0.21"
-getrandom = "0.3"
+getrandom = "0.4"
 gpui = "0.3"
 # `runtime_shaders` : compile sans le « Metal Toolchain » optionnel de Xcode.
 gpui_platform = { version = "0.3", features = ["font-kit", "runtime_shaders"] }

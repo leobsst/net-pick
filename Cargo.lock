@@ -439,7 +439,7 @@ dependencies = [
  "regex",
  "rustc-hash 2.1.5",
  "shlex 2.0.1",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -3173,7 +3173,7 @@ dependencies = [
  "dirs",
  "embed-resource",
  "etherparse",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "gpui",
  "gpui_platform",
  "ipstack",
