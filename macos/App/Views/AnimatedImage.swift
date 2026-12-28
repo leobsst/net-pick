@@ -14,7 +14,7 @@ struct Logo: View {
             if isDrawn || reduceMotion {
                 Image(.logo).resizable()
             } else {
-                AnimatedImage(name: scheme == .dark ? "logo-sombre" : "logo-clair", loops: false) { isDrawn = true }
+                AnimatedImage(name: scheme == .dark ? "logo-dark" : "logo-light", loops: false) { isDrawn = true }
             }
         }
         .aspectRatio(684.23 / 116.46, contentMode: .fit)
@@ -31,7 +31,7 @@ struct LoadingAnimation: View {
         if reduceMotion {
             Image(systemName: "hourglass").foregroundStyle(.secondary)
         } else {
-            AnimatedImage(name: scheme == .dark ? "chargement-sombre" : "chargement-clair", loops: true)
+            AnimatedImage(name: scheme == .dark ? "loading-dark" : "loading-light", loops: true)
         }
     }
 }

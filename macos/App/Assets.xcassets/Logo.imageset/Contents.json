@@ -2,11 +2,11 @@
   "images": [
     {
       "idiom": "universal",
-      "filename": "logo-clair.svg"
+      "filename": "logo-light.svg"
     },
     {
       "idiom": "universal",
-      "filename": "logo-sombre.svg",
+      "filename": "logo-dark.svg",
       "appearances": [
         {
           "appearance": "luminosity",
