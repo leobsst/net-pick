@@ -1,4 +1,4 @@
-//! Interfaces réseau de l'hôte.
+//! Network interfaces of the host.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
@@ -6,8 +6,8 @@ use netdev::interface::types::InterfaceType;
 
 use crate::model::{IfaceKey, Kind};
 
-/// Adresses de la carte virtuelle de NetPick (plage réservée aux bancs d'essai,
-/// donc jamais routée sur Internet).
+/// Addresses of NetPick's virtual adapter (range reserved for benchmarks, so never
+/// routed on the internet).
 pub const TUN_V4: Ipv4Addr = Ipv4Addr::new(198, 18, 77, 1);
 pub const TUN_V6: Ipv6Addr = Ipv6Addr::new(0xfd6e, 0x6574, 0x7069, 0x636b, 0, 0, 0, 1);
 
@@ -17,7 +17,7 @@ pub struct Iface {
     pub index: u32,
     pub label: String,
     pub kind: Kind,
-    /// Possède une adresse utilisable et une sortie vers l'extérieur.
+    /// Has a usable address and a way out.
     pub online: bool,
     pub ipv4: Vec<Ipv4Addr>,
     pub ipv6: Vec<Ipv6Addr>,
@@ -38,7 +38,7 @@ impl Iface {
         }
     }
 
-    /// Ce qui compte pour le routage (les compteurs changent sans cesse).
+    /// What matters for routing (the counters change all the time).
     pub fn same_state(&self, other: &Self) -> bool {
         self.key == other.key
             && self.index == other.index
@@ -109,7 +109,7 @@ pub fn tun_exists() -> bool {
     netdev::get_interfaces().iter().any(|i| i.ipv4.iter().any(|n| n.addr() == TUN_V4))
 }
 
-/// Interfaces ayant une adresse utilisable, sans la boucle locale ni notre TUN.
+/// Interfaces with a usable address, without the loopback and our own TUN.
 pub fn scan() -> Host {
     let raw = netdev::get_interfaces();
     let tun_index = raw.iter().find(|i| i.ipv4.iter().any(|n| n.addr() == TUN_V4)).map(|i| i.index);
@@ -144,10 +144,10 @@ pub fn scan() -> Host {
             index: i.index,
             label,
             kind,
-            // Sans passerelle, une carte physique ne mène qu'au réseau local
-            // (machines virtuelles, liaisons directes...).
+            // Without a gateway, a physical card only reaches the local network
+            // (virtual machines, direct links...).
             online: vpn || i.gateway.is_some() || Some(i.index) == default_index,
-            // Une adresse ULA ne sort que par un VPN qui la traduit.
+            // A ULA address only gets out through a VPN that translates it.
             v6_internet: ipv6.iter().any(|a| is_global_v6(a) || vpn),
             ipv4,
             ipv6,
@@ -160,8 +160,8 @@ pub fn scan() -> Host {
     Host { ifaces, system_default }
 }
 
-/// Route par défaut hors NetPick. Beaucoup de VPN posent `0.0.0.0/1` au lieu de
-/// remplacer la route par défaut : elle est donc prioritaire.
+/// Default route outside NetPick. Many VPNs add `0.0.0.0/1` instead of replacing
+/// the default route: it therefore comes first.
 #[cfg(target_os = "macos")]
 fn default_route_index(raw: &[netdev::Interface], tun: Option<u32>) -> Option<u32> {
     let out = std::process::Command::new("/usr/sbin/netstat").args(["-rn", "-f", "inet"]).output().ok()?;
@@ -171,7 +171,7 @@ fn default_route_index(raw: &[netdev::Interface], tun: Option<u32>) -> Option<u3
         let cols: Vec<_> = line.split_whitespace().collect();
         let [dest, _, flags, netif, ..] = cols[..] else { continue };
         let Some(index) = raw.iter().find(|i| i.name == netif).map(|i| i.index) else { continue };
-        // « I » : route propre à une interface, ignorée par les sockets ordinaires.
+        // "I": route specific to an interface, ignored by ordinary sockets.
         if Some(index) == tun || flags.contains('I') {
             continue;
         }

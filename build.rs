@@ -1,5 +1,5 @@
-//! Icône et informations de version de netpick.exe. Le nom affiché par la demande
-//! d'autorisation de Windows vient de `FileDescription`.
+//! Icon and version information of netpick.exe. The name shown when Windows asks
+//! for permission comes from `FileDescription`.
 
 use std::{env, fs, path::Path};
 
@@ -17,7 +17,7 @@ fn main() {
         var("CARGO_PKG_VERSION_MINOR"),
         var("CARGO_PKG_VERSION_PATCH")
     );
-    // GPUI charge l'icône de la fenêtre par l'identifiant 1.
+    // GPUI loads the window icon by its identifier, 1.
     let script = format!(
         r#"1 ICON "netpick.ico"
 1 VERSIONINFO
@@ -28,7 +28,7 @@ FILETYPE 0x1
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
-    BLOCK "040C04B0"
+    BLOCK "040904B0"
     BEGIN
       VALUE "FileDescription", "NetPick"
       VALUE "FileVersion", "{version}"
@@ -40,7 +40,7 @@ BEGIN
   END
   BLOCK "VarFileInfo"
   BEGIN
-    VALUE "Translation", 0x040C, 1200
+    VALUE "Translation", 0x0409, 1200
   END
 END
 "#

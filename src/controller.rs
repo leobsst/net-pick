@@ -1,4 +1,4 @@
-//! Côté interface : démarre le moteur avec élévation et dialogue avec lui.
+//! Interface side: starts the engine with elevated rights and talks to it.
 
 use std::{
     io::{BufRead, BufReader, Write},
@@ -12,6 +12,7 @@ use std::{
 use anyhow::{Result, bail};
 
 use crate::{
+    i18n::texts,
     ipc::{FromEngine, Session, Status, ToEngine, line},
     model::{Config, data_dir},
 };
@@ -21,7 +22,7 @@ const START_TIMEOUT: Duration = Duration::from_secs(20);
 #[derive(Clone, Debug, PartialEq)]
 pub enum Phase {
     Stopped,
-    /// Le mot de passe est demandé, puis le moteur s'installe.
+    /// The password is requested, then the engine sets itself up.
     Starting,
     Running,
     Failed(String),
@@ -47,7 +48,7 @@ impl Controller {
         let link =
             Arc::new(Mutex::new(Link { phase: Phase::Stopped, status: Status::default(), config, engine: None }));
         let shared = link.clone();
-        // Écoute permanente : un moteur laissé actif se reconnecte tout seul.
+        // Always listening: an engine left running reconnects on its own.
         thread::spawn(move || {
             for stream in listener.incoming().flatten() {
                 let (shared, session) = (shared.clone(), session.clone());
@@ -95,7 +96,7 @@ impl Controller {
                     while since.elapsed() < START_TIMEOUT && shared.lock().unwrap().phase == Phase::Starting {
                         thread::sleep(Duration::from_millis(200));
                     }
-                    Some("le moteur n'a pas répondu".into())
+                    Some(texts().engine_silent.into())
                 }
             };
             let mut link = shared.lock().unwrap();
@@ -116,11 +117,11 @@ fn serve(mut stream: TcpStream, session: &Session, shared: &Mutex<Link>) -> Resu
     stream.set_read_timeout(Some(Duration::from_secs(3)))?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut text = String::new();
-    // Un inconnu ne doit pas nous faire accumuler une ligne sans fin.
+    // A stranger must not make us pile up an endless line.
     std::io::Read::take(&mut reader, 1024).read_line(&mut text)?;
     match serde_json::from_str(&text)? {
         FromEngine::Hello { token } if token == session.engine_token => {}
-        _ => bail!("moteur non reconnu"),
+        _ => bail!("unknown engine"),
     }
     stream.set_read_timeout(None)?;
     stream.write_all(&line(&ToEngine::Hello { token: session.gui_token.clone() }))?;
@@ -155,17 +156,18 @@ fn launch(session: &Path) -> Result<()> {
     let shell = |p: &Path| format!("'{}'", p.to_string_lossy().replace('\'', r"'\''"));
     let command = format!("{} engine --session {} >/dev/null 2>&1 &", shell(&std::env::current_exe()?), shell(session));
     let script = format!(
-        "do shell script \"{}\" with prompt \"NetPick a besoin de vos droits d'administrateur pour diriger le trafic réseau.\" with administrator privileges",
-        command.replace('\\', r"\\").replace('"', "\\\"")
+        "do shell script \"{}\" with prompt \"{}\" with administrator privileges",
+        command.replace('\\', r"\\").replace('"', "\\\""),
+        texts().password_prompt
     );
     let out = std::process::Command::new("/usr/bin/osascript").args(["-e", &script]).output()?;
     if out.status.success() {
         return Ok(());
     }
     let error = String::from_utf8_lossy(&out.stderr);
-    // -128 : l'utilisateur a fermé la demande de mot de passe.
+    // -128: the user closed the password request.
     if error.contains("-128") {
-        bail!("autorisation refusée");
+        bail!(texts().permission_denied);
     }
     bail!("{}", error.trim())
 }
@@ -181,9 +183,9 @@ fn launch(session: &Path) -> Result<()> {
     let code = unsafe {
         ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), exe.as_ptr(), args.as_ptr(), std::ptr::null(), SW_HIDE)
     };
-    // Au-dessus de 32, le programme a été lancé (convention de ShellExecute).
+    // Above 32, the program was started (ShellExecute convention).
     if code as usize > 32 {
         return Ok(());
     }
-    bail!("autorisation refusée")
+    bail!(texts().permission_denied)
 }

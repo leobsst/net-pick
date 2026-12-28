@@ -1,4 +1,4 @@
-//! Mesures affichées par l'interface : débits, historique et usages directs.
+//! Measurements shown by the interface: rates, history and direct uses.
 
 use std::{
     collections::{BTreeMap, HashMap, VecDeque},
@@ -13,10 +13,10 @@ use crate::{
     sockets,
 };
 
-/// 15 minutes à raison d'une mesure par seconde.
+/// 15 minutes at one measurement per second.
 pub const HISTORY: usize = 900;
 
-/// Débits en octets par seconde.
+/// Rates in bytes per second.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Rate {
     pub rx: f32,
@@ -26,12 +26,12 @@ pub struct Rate {
 pub struct Sample {
     at: Instant,
     pub host: Host,
-    /// Connexions qui passent directement par une interface (réseau local, ou
-    /// tout le trafic quand le moteur est arrêté).
+    /// Connections that go directly through an interface (local network, or all
+    /// traffic when the engine is stopped).
     direct: Option<Vec<(App, IfaceKey, usize)>>,
 }
 
-/// Bloquant : à appeler hors du fil d'interface.
+/// Blocking: to be called outside the interface thread.
 pub fn sample(with_sockets: bool) -> Sample {
     let host = netif::scan();
     let direct = with_sockets.then(|| {
@@ -41,7 +41,7 @@ pub fn sample(with_sockets: bool) -> Sample {
         for sock in sockets::scan().into_iter().filter(|s| s.established) {
             let Some(iface) = host.ifaces.iter().find(|i| i.has_ip(sock.local)) else { continue };
             let app = names.entry(sock.pid).or_insert_with(|| apps::from_pid(sock.pid));
-            // Les sockets du moteur portent le trafic des autres applications.
+            // The engine's sockets carry the traffic of the other apps.
             let Some(app) = app.as_ref().filter(|a| Some(&a.exe) != own.as_ref()) else { continue };
             found.entry((app.id.clone(), iface.key.clone())).or_insert_with(|| (app.clone(), 0)).1 += 1;
         }
@@ -60,13 +60,13 @@ pub struct Monitor {
     sampled: Option<Instant>,
 }
 
-/// macOS expose des compteurs 32 bits qui repassent à zéro tous les 4 Gio.
+/// macOS exposes 32-bit counters, which wrap to zero every 4 GiB.
 fn delta(now: u64, before: u64) -> u64 {
     const WRAP: u64 = 1 << 32;
     match now.checked_sub(before) {
         Some(d) => d,
-        // Un retour à zéro plausible laisse un petit écart ; sinon l'interface
-        // a été réinitialisée et l'écart n'a pas de sens.
+        // A plausible wrap leaves a small gap; otherwise the interface was reset
+        // and the gap means nothing.
         None if before < WRAP => Some(now + WRAP - before).filter(|d| *d < WRAP / 2).unwrap_or(0),
         None => 0,
     }
@@ -104,7 +104,7 @@ impl Monitor {
         self.host = sample.host;
     }
 
-    /// Fusionne ce que relaie le moteur et les connexions directes.
+    /// Merges what the engine relays with the direct connections.
     pub fn merge(&mut self, status: Status) {
         self.usage = status.apps.into_iter().map(|a| (a.id.clone(), a)).collect();
         for (app, key, flows) in &self.direct {

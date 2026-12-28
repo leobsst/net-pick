@@ -8,6 +8,13 @@ replaced by `macos/`.
 cargo build --release --target x86_64-pc-windows-msvc    # or aarch64-pc-windows-msvc
 ```
 
+## Translations
+
+The app is in English and French, and follows the display language of Windows. Each language is
+a file of `src/i18n`, which fills the `Texts` structure. To add one, copy `en.rs`, translate it,
+then declare it in `mod.rs` (`Language`, `from_tag` and `texts`). The compiler points out any
+missing text.
+
 ## Signing
 
 Signing goes through [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart):

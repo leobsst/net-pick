@@ -1,4 +1,4 @@
-//! Relaie chaque connexion admise par l'interface retenue.
+//! Relays each connection let in through the chosen interface.
 
 use std::{
     io,
@@ -23,10 +23,10 @@ use super::{
     packet::FlowKey,
     state::{Counter, Flow, Shared},
 };
-use crate::policy::Verdict;
+use crate::{i18n::texts, policy::Verdict};
 
 pub const UDP_IDLE: Duration = Duration::from_secs(60);
-/// Au-delà, on essaie l'interface suivante si la politique en autorise une.
+/// Past this, the next interface is tried, if the policy allows one.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub async fn accept(mut stack: IpStack, shared: Arc<Shared>) -> anyhow::Error {
@@ -49,12 +49,12 @@ pub async fn accept(mut stack: IpStack, shared: Arc<Shared>) -> anyhow::Error {
                 }
             }
             Ok(IpStackStream::UnknownNetwork(_)) => {}
-            Err(e) => return anyhow::Error::new(e).context("la pile réseau s'est arrêtée"),
+            Err(e) => return anyhow::Error::new(e).context(texts().stack_stopped),
         }
     }
 }
 
-/// Libère l'autorisation quand la connexion se termine, quelle qu'en soit la cause.
+/// Releases the admission when the connection ends, whatever the cause.
 struct Ticket {
     shared: Arc<Shared>,
     key: FlowKey,
@@ -68,7 +68,7 @@ impl Drop for Ticket {
 
 fn redeem(shared: &Arc<Shared>, tcp: bool, src: SocketAddr, dst: SocketAddr) -> Option<(Ticket, Admission)> {
     let key = FlowKey { tcp, src, dst };
-    // Sans autorisation (paquet d'une connexion antérieure au moteur), on ferme.
+    // Without an admission (packet of a connection older than the engine), close.
     let admission = shared.gates.admission(&key)?;
     Some((Ticket { shared: shared.clone(), key }, admission))
 }
@@ -96,7 +96,7 @@ async fn relay_tcp(mut app_side: IpStackTcpStream, shared: Arc<Shared>) {
 async fn relay_udp(mut app_side: IpStackUdpStream, shared: Arc<Shared>) {
     let dst = app_side.peer_addr();
     let Some((_ticket, admission)) = redeem(&shared, false, app_side.local_addr(), dst) else { return };
-    // UDP ne signale pas l'échec : on retient la première sortie qui s'ouvre.
+    // UDP doesn't report failure: the first exit that opens is used.
     let mut opened = None;
     for exit in &admission.exits {
         if let Ok(socket) = egress::udp(dst, exit.index).await {
@@ -132,8 +132,8 @@ async fn relay_udp(mut app_side: IpStackUdpStream, shared: Arc<Shared>) {
     }
 }
 
-/// Un ping ne porte pas de port : impossible de savoir quelle application
-/// l'envoie, il suit donc la politique par défaut.
+/// A ping has no port: there is no telling which app sends it, so it follows the
+/// default policy.
 async fn relay_ping(packet: IpStackUnknownTransport, shared: Arc<Shared>) {
     const ECHO_REQUEST: u8 = 8;
     let dst = packet.dst_addr();
@@ -149,7 +149,7 @@ async fn relay_ping(packet: IpStackUnknownTransport, shared: Arc<Shared>) {
     }
 }
 
-/// Compte les octets échangés côté réseau.
+/// Counts the bytes exchanged on the network side.
 struct Counted {
     stream: TcpStream,
     counter: Arc<Counter>,

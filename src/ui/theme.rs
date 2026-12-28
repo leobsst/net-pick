@@ -1,6 +1,8 @@
-//! Couleurs, formats et petits composants.
+//! Colors, formats and small components.
 
 use gpui::{Div, ElementId, Rgba, SharedString, Stateful, div, prelude::*, px, rgb};
+
+use crate::i18n::texts;
 
 pub const BG: u32 = 0x111111;
 pub const SURFACE: u32 = 0x191919;
@@ -13,25 +15,28 @@ pub const GOOD: u32 = 0x0aac23;
 pub const WARNING: u32 = 0xfbb315;
 pub const CRITICAL: u32 = 0xdc3c3d;
 
-/// Palette catégorielle validée pour les daltonismes sur ce fond. L'ordre compte.
+/// Colors that color-blind people can tell apart on this background. The order
+/// matters.
 const SERIES: [u32; 8] = [0x338ced, 0xe76624, 0x00a888, 0xd28e05, 0xe24d8b, 0x0aac23, 0x9887ef, 0xeb6263];
 
-/// Au-delà de huit, les interfaces partagent un gris plutôt qu'une teinte ambiguë.
+/// Beyond eight, interfaces share a gray rather than an ambiguous hue.
 pub fn series(slot: usize) -> Rgba {
     rgb(SERIES.get(slot).copied().unwrap_or(0x707070))
 }
 
 pub fn bytes(value: f64) -> String {
-    let (mut value, mut unit) = (value, "o");
-    for next in ["ko", "Mo", "Go", "To"] {
+    let t = texts();
+    let [byte, larger @ ..] = t.byte_units;
+    let (mut value, mut unit) = (value, byte);
+    for next in larger {
         if value < 1000. {
             break;
         }
         value /= 1000.;
         unit = next;
     }
-    let digits = if unit == "o" || value >= 100. { 0 } else { 1 };
-    format!("{value:.digits$} {unit}").replace('.', ",")
+    let digits = if unit == byte || value >= 100. { 0 } else { 1 };
+    format!("{value:.digits$} {unit}").replace('.', t.decimal_mark)
 }
 
 pub fn rate(value: f64) -> String {
@@ -68,7 +73,7 @@ pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, color: u
         .child(label.into())
 }
 
-/// Option sélectionnable. La coche double la couleur de la bordure.
+/// Selectable option. The check mark backs up the color of the border.
 pub fn chip(id: impl Into<ElementId>, label: impl Into<SharedString>, color: Option<Rgba>, on: bool) -> Stateful<Div> {
     div()
         .id(id)

@@ -1,4 +1,4 @@
-//! Du processus à l'application que l'utilisateur reconnaît.
+//! From a process to the app the user recognizes.
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,7 @@ use crate::model::AppId;
 pub struct App {
     pub id: AppId,
     pub name: String,
-    /// Exécutable exact : une règle peut le viser plutôt que l'application.
+    /// Exact executable: a rule can target it rather than the app.
     pub exe: String,
 }
 
@@ -20,10 +20,10 @@ impl App {
     }
 }
 
-/// Application correspondant à un chemin (bundle `.app` ou exécutable).
+/// App at a path (`.app` bundle or executable).
 pub fn from_path(path: &Path) -> App {
     let exe = normalize(path);
-    // Le bundle le plus externe : « Google Chrome Helper.app » est dans Chrome.
+    // The outermost bundle: "Google Chrome Helper.app" lives inside Chrome.
     let bundle =
         path.ancestors().filter(|p| cfg!(target_os = "macos") && p.extension().is_some_and(|e| e == "app")).last();
     let root = bundle.unwrap_or(path);
@@ -33,7 +33,7 @@ pub fn from_path(path: &Path) -> App {
 
 fn normalize(path: &Path) -> String {
     let text = path.to_string_lossy();
-    // Les chemins Windows ne distinguent pas la casse.
+    // Windows paths are case-insensitive.
     if cfg!(windows) { text.to_lowercase() } else { text.into_owned() }
 }
 
@@ -42,8 +42,8 @@ pub fn from_pid(pid: u32) -> Option<App> {
     let app = from_path(&path);
     #[cfg(target_os = "macos")]
     if !app.id.ends_with(".app") {
-        // Safari, par exemple, délègue son réseau à un service WebKit partagé :
-        // macOS sait pour quelle application ce service travaille.
+        // Safari, for example, hands its networking to a shared WebKit service:
+        // macOS knows which app that service works for.
         let owner = responsible_pid(pid).filter(|p| *p != pid).and_then(pid_path).map(|p| from_path(&p));
         if let Some(owner) = owner.filter(|o| o.id.ends_with(".app")) {
             return Some(App { exe: app.exe, ..owner });
@@ -64,7 +64,7 @@ fn pid_path(pid: u32) -> Option<PathBuf> {
 fn responsible_pid(pid: u32) -> Option<u32> {
     use std::sync::OnceLock;
     type Lookup = unsafe extern "C" fn(libc::pid_t) -> libc::pid_t;
-    // Fonction non documentée : recherchée dynamiquement, ignorée si absente.
+    // Undocumented function: looked up at run time, ignored if missing.
     static LOOKUP: OnceLock<Option<Lookup>> = OnceLock::new();
     let lookup = (*LOOKUP.get_or_init(|| unsafe {
         let sym = libc::dlsym(libc::RTLD_DEFAULT, c"responsibility_get_pid_responsible_for_pid".as_ptr());
@@ -93,8 +93,8 @@ fn pid_path(pid: u32) -> Option<PathBuf> {
     }
 }
 
-/// Applications installées. Sur Windows, la liste vient des programmes actifs
-/// et de ceux ajoutés à la main.
+/// Installed apps. On Windows, the list comes from the running programs and from
+/// those added by hand.
 pub fn installed() -> Vec<App> {
     let mut apps = Vec::new();
     if cfg!(target_os = "macos") {

@@ -1,4 +1,4 @@
-//! Images embarquées dans l'exécutable.
+//! Images embedded in the executable.
 
 use std::{borrow::Cow, time::Duration};
 
@@ -9,8 +9,8 @@ pub const LOGO: &str = "logo.svg";
 pub const LOADING: &str = "loading.webp";
 
 pub const LOGO_INTRO: &[u8] = include_bytes!("../../assets/app/logo-intro.webp");
-/// GPUI rejoue toujours les animations en boucle. L'intro dure 2,28 s et finit
-/// par une pose de 0,21 s : c'est là que le logo fixe prend le relais.
+/// GPUI always loops animations. The intro lasts 2.28 s and ends with a 0.21 s
+/// pause: that is when the still logo takes over.
 pub const LOGO_INTRO_DURATION: Duration = Duration::from_millis(2150);
 
 pub struct Assets;

@@ -1,8 +1,8 @@
-//! Routes qui dirigent le trafic Internet vers la carte virtuelle.
+//! Routes that direct internet traffic to the virtual adapter.
 //!
-//! Elles sont plus précises que les `0.0.0.0/1` posées par les VPN, mais moins
-//! que les routes des réseaux locaux, qui restent joignables directement. Elles
-//! disparaissent avec la carte.
+//! They are more specific than the `0.0.0.0/1` added by VPNs, but less so than the
+//! routes of local networks, which stay directly reachable. They disappear with the
+//! adapter.
 
 #[derive(Clone, Debug)]
 pub struct Tun {
@@ -12,7 +12,7 @@ pub struct Tun {
     pub index: u32,
 }
 
-/// 224.0.0.0/3 (multicast) est volontairement laissé de côté.
+/// 224.0.0.0/3 (multicast) is left out on purpose.
 const V4: [([u8; 4], u8); 4] = [([0, 0, 0, 0], 2), ([64, 0, 0, 0], 2), ([128, 0, 0, 0], 2), ([192, 0, 0, 0], 3)];
 
 #[cfg(target_os = "macos")]
@@ -30,7 +30,7 @@ pub fn capture(tun: &Tun) -> std::io::Result<()> {
     for (net, len) in V4 {
         add("-inet", &format!("{}/{len}", std::net::Ipv4Addr::from(net)))?;
     }
-    // Sans IPv6 sur l'hôte, il n'y a rien à détourner.
+    // Without IPv6 on the host, there is nothing to redirect.
     let _ = add("-inet6", "2000::/3");
     Ok(())
 }
@@ -64,7 +64,7 @@ pub fn capture(tun: &Tun) -> std::io::Result<()> {
     let _ = add(&|row| {
         row.DestinationPrefix.PrefixLength = 3;
         row.DestinationPrefix.Prefix.Ipv6.sin6_family = AF_INET6;
-        // SAFETY : tous les champs de l'union recouvrent les mêmes 16 octets.
+        // SAFETY: all the fields of the union cover the same 16 bytes.
         unsafe { row.DestinationPrefix.Prefix.Ipv6.sin6_addr.u.Byte[0] = 0x20 };
         row.NextHop.Ipv6.sin6_family = AF_INET6;
     });

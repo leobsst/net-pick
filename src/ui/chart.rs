@@ -1,4 +1,4 @@
-//! Courbes de débit avec curseur de lecture.
+//! Rate curves with a reading cursor.
 
 use std::{cell::Cell, rc::Rc};
 
@@ -11,18 +11,18 @@ use super::theme::{LINE, MUTED, TEXT, rate};
 
 pub struct Series {
     pub color: Rgba,
-    /// Du plus ancien au plus récent ; peut être plus court que la fenêtre.
+    /// From oldest to newest; can be shorter than the window.
     pub values: Vec<f32>,
 }
 
-/// Arrondit l'échelle à 1, 2 ou 5 × 10ⁿ pour des graduations lisibles.
+/// Rounds the scale up to 1, 2 or 5 × 10ⁿ for readable tick marks.
 fn ceiling(max: f32) -> f32 {
     let max = max.max(10_000.);
     let magnitude = 10f32.powf(max.log10().floor());
     [1., 2., 5., 10.].into_iter().map(|m| m * magnitude).find(|c| *c >= max).unwrap_or(max)
 }
 
-/// `hover` est la position du curseur, de 0 (ancien) à 1 (maintenant).
+/// `hover` is the position of the cursor, from 0 (oldest) to 1 (now).
 pub fn chart(
     id: SharedString,
     series: Vec<Series>,
@@ -77,7 +77,7 @@ pub fn chart(
         })
 }
 
-/// Valeur sous le curseur, ou la plus récente.
+/// Value under the cursor, or the latest.
 pub fn value_at(values: &[f32], window_len: usize, hover: Option<f32>) -> f32 {
     let back = hover.map_or(0, |h| ((1. - h) * (window_len - 1) as f32).round() as usize);
     values.len().checked_sub(back + 1).map_or(0., |i| values[i])
@@ -101,12 +101,12 @@ fn paint(
     let place = |back: f32, value: f32| {
         point(left + width * (1. - back / (window_len - 1) as f32), bottom - height * (value / top).clamp(0., 1.))
     };
-    // Inutile de tracer plus d'un point tous les deux pixels ; on garde le
-    // maximum de chaque groupe pour ne pas effacer les pics.
+    // No use drawing more than one point every two pixels; the maximum of each
+    // group is kept so that peaks don't vanish.
     let group = (window_len as f32 / (f32::from(width) / 2.).max(1.)).ceil().max(1.) as usize;
     for s in series {
         let shown = &s.values[s.values.len().saturating_sub(window_len)..];
-        // Groupes comptés depuis la fin : le tracé ne tremble pas en défilant.
+        // Groups counted from the end: the curve doesn't shake as it slides.
         let points: Vec<_> = shown
             .rchunks(group)
             .enumerate()

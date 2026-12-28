@@ -1,4 +1,4 @@
-//! Lecture minimale des paquets IP et fabrication des refus TCP.
+//! Minimal reading of IP packets and making of TCP refusals.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
@@ -13,11 +13,11 @@ pub struct FlowKey {
 
 pub struct Opening {
     pub key: FlowKey,
-    /// Numéro de séquence du SYN ; absent pour UDP.
+    /// Sequence number of the SYN; missing for UDP.
     pub syn: Option<u32>,
 }
 
-/// Paquet susceptible d'ouvrir une connexion : SYN TCP ou datagramme UDP.
+/// Packet that may open a connection: TCP SYN or UDP datagram.
 pub fn opening(p: &[u8]) -> Option<Opening> {
     let (proto, src, dst, body): (u8, IpAddr, IpAddr, &[u8]) = match p.first()? >> 4 {
         4 if p.len() >= 20 => {
@@ -51,8 +51,8 @@ pub fn opening(p: &[u8]) -> Option<Opening> {
     }
 }
 
-/// Réponse « connexion refusée » : l'application échoue tout de suite au lieu
-/// d'attendre un délai.
+/// "Connection refused" reply: the app fails right away instead of waiting for a
+/// timeout.
 pub fn refusal(key: &FlowKey, syn: u32) -> Option<Vec<u8>> {
     let ip = match (key.dst.ip(), key.src.ip()) {
         (IpAddr::V4(from), IpAddr::V4(to)) => PacketBuilder::ipv4(from.octets(), to.octets(), 64),
@@ -82,7 +82,7 @@ mod tests {
         assert_eq!(open.syn, Some(41));
 
         let reset = refusal(&open.key, 41).unwrap();
-        // RST+ACK n'ouvre pas de connexion, et acquitte le SYN.
+        // RST+ACK doesn't open a connection, and acknowledges the SYN.
         assert!(opening(&reset).is_none());
         assert_eq!(&reset[12..20], [1, 2, 3, 4, 198, 18, 77, 1]);
         assert_eq!(&reset[28..32], 42u32.to_be_bytes());

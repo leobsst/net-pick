@@ -1,4 +1,4 @@
-# Runtime C lié dans l'exécutable : sinon netpick.exe exige le « Visual C++
-# Redistributable », absent d'une installation neuve de Windows.
+# C runtime linked into the executable: otherwise netpick.exe requires the Visual C++
+# Redistributable, which a fresh install of Windows doesn't have.
 [target.'cfg(all(windows, target_env = "msvc"))']
 rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,4 +1,4 @@
-//! Fenêtre principale.
+//! Main window.
 
 mod assets;
 mod chart;
@@ -17,6 +17,7 @@ use gpui::{
 use crate::{
     apps::{self, App},
     controller::{Controller, Phase},
+    i18n::texts,
     model::{ANY_VPN, AppId, AppRule, Config, Kind, KnownIface},
     monitor::{self, Monitor},
 };
@@ -34,7 +35,7 @@ enum Page {
 }
 
 enum Logo {
-    /// L'intro se décode : la place reste vide.
+    /// The intro is being decoded: its place stays empty.
     Pending,
     Intro(Arc<RenderImage>),
     Still,
@@ -51,9 +52,9 @@ pub struct NetPick {
     selected: Option<AppId>,
     search: String,
     search_focus: FocusHandle,
-    /// Durée affichée par les graphiques, en secondes.
+    /// Time span shown by the charts, in seconds.
     range: usize,
-    /// Graphique survolé et position du curseur.
+    /// Chart under the pointer and position of the cursor.
     hover: Option<(SharedString, f32)>,
     error: Option<String>,
 }
@@ -64,7 +65,7 @@ pub fn run() -> Result<()> {
     gpui_platform::application().with_assets(Assets).run(move |cx: &mut Gpui| {
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
-        cx.set_menus([Menu::new("NetPick").items([MenuItem::action("Quitter NetPick", Quit)])]);
+        cx.set_menus([Menu::new("NetPick").items([MenuItem::action(texts().quit, Quit)])]);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
@@ -104,7 +105,7 @@ impl NetPick {
                 return;
             }
             for tick in 0u64.. {
-                // Le parcours des sockets est plus coûteux : une fois sur deux.
+                // Going through the sockets costs more: every other time.
                 let sample = executor.spawn(async move { monitor::sample(tick.is_multiple_of(2)) }).await;
                 let alive = this.update(cx, |this, cx| {
                     this.monitor.ingest(sample);
@@ -137,7 +138,7 @@ impl NetPick {
         }
     }
 
-    /// Joue le logo animé une fois, puis laisse la place au logo fixe.
+    /// Plays the animated logo once, then gives way to the still one.
     fn play_intro(cx: &mut Context<Self>) {
         let svg = cx.svg_renderer();
         cx.spawn(async move |this, cx| {
@@ -153,7 +154,7 @@ impl NetPick {
             }
             let _ = this.update(cx, |this, cx| {
                 this.logo = Logo::Still;
-                // Une vingtaine de mégaoctets une fois décodée.
+                // About twenty megabytes once decoded.
                 if let Some(intro) = intro {
                     cx.drop_image(intro, None);
                 }
@@ -168,8 +169,8 @@ impl NetPick {
         self.phase = phase;
         self.monitor.merge(status);
 
-        // Retenir les nouvelles interfaces : elles restent proposées (et gardent
-        // leur couleur) quand elles sont débranchées.
+        // Remember new interfaces: they stay available (and keep their color) when
+        // they are unplugged.
         let mut changed = false;
         for iface in &self.monitor.host.ifaces {
             let seen = KnownIface { key: iface.key.clone(), label: iface.label.clone(), kind: iface.kind };
@@ -192,11 +193,11 @@ impl NetPick {
     }
 
     fn save(&mut self) {
-        self.error = self.config.save().err().map(|e| format!("Configuration non enregistrée : {e:#}"));
+        self.error = self.config.save().err().map(|e| (texts().not_saved)(&format!("{e:#}")));
         self.controller.set_config(&self.config);
     }
 
-    /// Modifie la configuration, l'enregistre et la transmet au moteur.
+    /// Changes the configuration, saves it and passes it on to the engine.
     fn edit(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Config)) {
         change(&mut self.config);
         self.save();
@@ -210,7 +211,7 @@ impl NetPick {
             let rule = config.rules.entry(id.clone()).or_default();
             rule.name = name;
             change(rule);
-            // Une règle qui ne dit rien équivaut à la politique par défaut.
+            // A rule that says nothing amounts to the default policy.
             if rule.is_default() {
                 config.rules.remove(&id);
             }
@@ -236,7 +237,7 @@ impl NetPick {
 
     fn iface_label(&self, key: &str) -> String {
         if key == ANY_VPN {
-            return "N'importe quel VPN".into();
+            return texts().any_vpn.into();
         }
         self.config.known.iter().find(|k| k.key == key).map_or_else(|| key.to_owned(), |k| k.label.clone())
     }
@@ -275,11 +276,12 @@ impl NetPick {
     }
 
     fn engine_panel(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let t = texts();
         let (color, state, detail) = match &self.phase {
-            Phase::Running => (GOOD, "● Règles appliquées", None),
-            Phase::Starting => (WARNING, "Démarrage…", Some("Autorisation demandée par le système".to_string())),
-            Phase::Stopped => (WARNING, "○ Règles inactives", Some("Le système choisit seul les interfaces".into())),
-            Phase::Failed(e) => (CRITICAL, "✕ Échec", Some(e.clone())),
+            Phase::Running => (GOOD, format!("● {}", t.rules_active), None),
+            Phase::Starting => (WARNING, t.turning_on.into(), Some(t.approval_needed.to_string())),
+            Phase::Stopped => (WARNING, format!("○ {}", t.rules_inactive), Some(t.system_picks.into())),
+            Phase::Failed(e) => (CRITICAL, format!("✕ {}", t.failed), Some(e.clone())),
         };
         div()
             .flex()
@@ -301,11 +303,11 @@ impl NetPick {
             )
             .children(detail.map(muted))
             .child(match self.phase {
-                Phase::Running => button("engine", "Désactiver", RAISED)
+                Phase::Running => button("engine", t.turn_off, RAISED)
                     .on_click(cx.listener(|this, _, _, _| this.controller.stop()))
                     .into_any_element(),
                 Phase::Starting => div().into_any_element(),
-                _ => button("engine", "Activer", ACCENT)
+                _ => button("engine", t.turn_on, ACCENT)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.controller.start();
                         this.phase = Phase::Starting;
@@ -318,6 +320,7 @@ impl NetPick {
 
 impl Render for NetPick {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let t = texts();
         let page: AnyElement = match self.page {
             Page::Overview => self.overview(cx).into_any_element(),
             Page::Apps => self.apps_page(cx).into_any_element(),
@@ -347,10 +350,10 @@ impl Render for NetPick {
                             .flex_col()
                             .gap_1()
                             .child(self.logo())
-                            .child(self.nav(Page::Overview, "Vue d'ensemble", cx))
-                            .child(self.nav(Page::Apps, "Applications", cx))
-                            .child(self.nav(Page::Interfaces, "Interfaces", cx))
-                            .child(self.nav(Page::Settings, "Réglages", cx)),
+                            .child(self.nav(Page::Overview, t.overview, cx))
+                            .child(self.nav(Page::Apps, t.apps, cx))
+                            .child(self.nav(Page::Interfaces, t.interfaces, cx))
+                            .child(self.nav(Page::Settings, t.settings, cx)),
                     )
                     .child(self.engine_panel(cx)),
             )

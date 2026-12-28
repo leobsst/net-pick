@@ -1,4 +1,4 @@
-//! Contenu des quatre pages.
+//! Content of the four pages.
 
 use std::{cmp::Reverse, collections::BTreeMap};
 
@@ -13,6 +13,7 @@ use super::{
 };
 use crate::{
     apps,
+    i18n::texts,
     ipc::AppUsage,
     model::{ANY_VPN, AppId, Config, IfaceKey, Kind, Spread},
     monitor::Rate,
@@ -76,11 +77,11 @@ impl NetPick {
         })
     }
 
-    /// Instant lu par les légendes : celui du curseur, sinon maintenant.
+    /// Moment the legends show: the one under the cursor, or else now.
     fn moment(&self, id: &str) -> String {
         match self.hover_on(id) {
-            Some(at) => format!("il y a {} s", ((1. - at) * (self.range - 1) as f32).round()),
-            None => "maintenant".into(),
+            Some(at) => (texts().seconds_ago)(((1. - at) * (self.range - 1) as f32).round() as u32),
+            None => texts().now.into(),
         }
     }
 
@@ -93,7 +94,7 @@ impl NetPick {
         }))
     }
 
-    /// Réseaux utilisés en ce moment par une application.
+    /// Networks an app is using right now.
     fn live_links(&self, usage: &AppUsage) -> Div {
         div().flex().flex_wrap().gap_3().children(usage.links.iter().filter(|l| l.flows > 0).map(|l| {
             div()
@@ -106,13 +107,14 @@ impl NetPick {
         }))
     }
 
-    // --- Vue d'ensemble -----------------------------------------------------
+    // --- Overview -----------------------------------------------------------
 
     pub(super) fn overview(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         const CHART: &str = "all-ifaces";
+        let t = texts();
         let ifaces: Vec<_> = self.monitor.host.ifaces.iter().filter(|i| i.online).collect();
-        // Le trafic d'un VPN ressort par une interface physique : l'ajouter au
-        // total le compterait deux fois.
+        // A VPN's traffic goes out through a physical interface: adding it to the
+        // total would count it twice.
         let total = ifaces.iter().filter(|i| i.kind != Kind::Vpn).fold(Rate::default(), |sum, i| {
             let rate = self.monitor.rate(&i.key);
             Rate { rx: sum.rx + rate.rx, tx: sum.tx + rate.tx }
@@ -143,10 +145,10 @@ impl NetPick {
                 div()
                     .flex()
                     .gap_4()
-                    .child(tile("Réception totale", rate(total.rx.into())))
-                    .child(tile("Émission totale", rate(total.tx.into())))
-                    .child(tile("Interfaces actives", ifaces.len().to_string()))
-                    .child(tile("Applications connectées", active.len().to_string())),
+                    .child(tile(t.total_received, rate(total.rx.into())))
+                    .child(tile(t.total_sent, rate(total.tx.into())))
+                    .child(tile(t.active_interfaces, ifaces.len().to_string()))
+                    .child(tile(t.connected_apps, active.len().to_string())),
             )
             .child(
                 card()
@@ -155,7 +157,7 @@ impl NetPick {
                             .flex()
                             .justify_between()
                             .items_center()
-                            .child(title("Débit par interface"))
+                            .child(title(t.speed_by_interface))
                             .child(self.range_picker(cx)),
                     )
                     .child(
@@ -171,8 +173,8 @@ impl NetPick {
             )
             .child(
                 card()
-                    .child(title("Qui utilise quel réseau"))
-                    .when(active.is_empty(), |d| d.child(muted("Aucune connexion en cours.")))
+                    .child(title(t.who_uses_what))
+                    .when(active.is_empty(), |d| d.child(muted(t.no_connections)))
                     .children(active.into_iter().map(|usage| {
                         let (rx, tx) = usage.links.iter().fold((0., 0.), |s, l| (s.0 + l.rx_rate, s.1 + l.tx_rate));
                         let id = usage.id.clone();
@@ -194,9 +196,7 @@ impl NetPick {
                                 cx.notify();
                             }))
                     }))
-                    .when(self.phase != crate::controller::Phase::Running, |d| {
-                        d.child(muted("Le débit par application est mesuré quand les règles sont activées."))
-                    }),
+                    .when(self.phase != crate::controller::Phase::Running, |d| d.child(muted(t.speed_needs_rules))),
             )
     }
 
@@ -207,18 +207,24 @@ impl NetPick {
         known.sort_by_key(|k| (!self.is_online(&k.key), k.kind));
         let cards: Vec<_> = known
             .into_iter()
-            // Un VPN macOS change de nom à chaque connexion : ne pas empiler les anciens.
+            // A macOS VPN changes name on every connection: don't pile up the old ones.
             .filter(|k| self.is_online(&k.key) || k.kind != Kind::Vpn)
             .map(|k| self.interface_card(&k.key, cx))
             .collect();
         scroll_page("interfaces")
             .child(
-                div().flex().justify_between().items_center().child(title("Interfaces")).child(self.range_picker(cx)),
+                div()
+                    .flex()
+                    .justify_between()
+                    .items_center()
+                    .child(title(texts().interfaces))
+                    .child(self.range_picker(cx)),
             )
             .children(cards)
     }
 
     fn interface_card(&self, key: &str, cx: &mut Context<Self>) -> Div {
+        let t = texts();
         let kind = self.config.known.iter().find(|k| k.key == key).map_or(Kind::Other, |k| k.kind);
         let live = self.monitor.host.ifaces.iter().find(|i| i.key == key && i.online);
         let is_default = self.monitor.host.system_default.as_deref() == Some(key);
@@ -228,8 +234,8 @@ impl NetPick {
             .gap_3()
             .child(title(self.iface_label(key)))
             .child(muted(kind.label()))
-            .when(is_default, |d| d.child(muted("· par défaut du système")));
-        let Some(live) = live else { return card().child(header.child(muted("· indisponible"))) };
+            .when(is_default, |d| d.child(muted(format!("· {}", t.system_default))));
+        let Some(live) = live else { return card().child(header.child(muted(format!("· {}", t.unavailable)))) };
 
         let hover = self.hover_on(key);
         let (rx, tx) = (self.values(key, |r| r.rx), self.values(key, |r| r.tx));
@@ -258,8 +264,8 @@ impl NetPick {
                     .flex()
                     .items_center()
                     .gap_4()
-                    .child(entry("Réception", series(0), &rx))
-                    .child(entry("Émission", series(1), &tx))
+                    .child(entry(t.received, series(0), &rx))
+                    .child(entry(t.sent, series(1), &tx))
                     .child(muted(self.moment(key))),
             )
             .child(self.live_chart(
@@ -269,9 +275,9 @@ impl NetPick {
                 cx,
             ))
             .child(muted(if users.is_empty() {
-                "Aucune application connectée".to_string()
+                t.no_connected_apps.to_string()
             } else {
-                format!("Utilisée par {}", users.join(", "))
+                (t.used_by)(&users.join(", "))
             }))
     }
 
@@ -285,7 +291,7 @@ impl NetPick {
         let search = self.search.to_lowercase();
         let mut rows: Vec<_> = names
             .into_iter()
-            // « ? » regroupe les connexions dont le processus n'a pas été trouvé.
+            // "?" gathers the connections whose process wasn't found.
             .filter(|(id, name)| *id != "?" && name.to_lowercase().contains(&search))
             .map(|(id, name)| {
                 let usage = self.monitor.usage.get(id);
@@ -298,23 +304,25 @@ impl NetPick {
                 }
             })
             .collect();
-        // Pas de tri par débit : la liste bougerait sous le pointeur.
+        // Not sorted by speed: the list would move under the pointer.
         rows.sort_by_cached_key(|r| (Reverse(r.ruled), Reverse(r.active), r.name.to_lowercase()));
         rows
     }
 
     fn summary(&self, id: &str) -> String {
         match self.config.rules.get(id) {
-            None => "Par défaut".into(),
-            Some(rule) if rule.blocked => "Réseau bloqué".into(),
+            None => texts().default.into(),
+            Some(rule) if rule.blocked => texts().network_blocked.into(),
             Some(rule) => {
                 let names: Vec<_> = rule.interfaces.iter().map(|k| self.iface_label(k)).collect();
-                names.join(" + ") + if rule.kill_switch { " · kill switch" } else { "" }
+                let names = names.join(" + ");
+                if rule.kill_switch { (texts().with_kill_switch)(&names) } else { names }
             }
         }
     }
 
     pub(super) fn apps_page(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let t = texts();
         let rows = self.rows();
         let count = rows.len();
         let placeholder = self.search.is_empty();
@@ -332,7 +340,7 @@ impl NetPick {
             .bg(rgb(BG))
             .text_sm()
             .cursor_text()
-            .when(placeholder, |d| d.text_color(rgb(MUTED)).child("Rechercher"))
+            .when(placeholder, |d| d.text_color(rgb(MUTED)).child(t.search))
             .when(!placeholder, |d| d.child(self.search.clone()))
             .on_click(cx.listener(|this, _, window, cx| this.search_focus.focus(window, cx)))
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
@@ -349,12 +357,12 @@ impl NetPick {
                 }
                 cx.notify();
             }));
-        let add = button("add", "Ajouter…", RAISED).on_click(cx.listener(|_, _, _, cx| {
+        let add = button("add", t.add, RAISED).on_click(cx.listener(|_, _, _, cx| {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
                 multiple: false,
-                prompt: Some("Choisir".into()),
+                prompt: Some(texts().choose.into()),
             });
             cx.spawn(async move |this, cx| {
                 if let Ok(Ok(Some(paths))) = picked.await
@@ -397,9 +405,7 @@ impl NetPick {
             )
             .child(div().flex_1().min_w_0().h_full().child(match &self.selected {
                 Some(id) => self.rule_editor(id, cx).into_any_element(),
-                None => {
-                    div().p_5().child(muted("Choisissez une application pour définir son réseau.")).into_any_element()
-                }
+                None => div().p_5().child(muted(t.select_an_app)).into_any_element(),
             }))
     }
 
@@ -427,7 +433,7 @@ impl NetPick {
                     .child(muted(self.summary(&row.id)).truncate()),
             )
             .when(row.active, |d| {
-                let text = if row.rate > 0. { rate(row.rate) } else { "connectée".into() };
+                let text = if row.rate > 0. { rate(row.rate) } else { texts().connected.into() };
                 d.child(muted(text).flex_none())
             })
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -436,8 +442,8 @@ impl NetPick {
             }))
     }
 
-    /// Interfaces proposées : VPN générique, puis celles connues. Les anciens
-    /// noms de VPN ne restent que si `keep` les utilise encore.
+    /// Interfaces on offer: those known, then the generic VPN. Old VPN names only
+    /// stay if `keep` still uses them.
     fn choices(&self, keep: &[IfaceKey]) -> Vec<IfaceKey> {
         let known = self.config.known.iter().filter(|k| k.kind != Kind::Vpn || self.is_online(&k.key));
         let mut keys: Vec<_> = known.map(|k| k.key.clone()).collect();
@@ -451,22 +457,19 @@ impl NetPick {
     }
 
     fn iface_chip(&self, group: &str, key: &str, on: bool) -> Stateful<Div> {
-        let suffix = if self.is_online(key) { "" } else { " (indisponible)" };
-        chip(
-            SharedString::from(format!("{group}:{key}")),
-            self.iface_label(key) + suffix,
-            Some(self.iface_color(key)),
-            on,
-        )
+        let label = self.iface_label(key);
+        let label = if self.is_online(key) { label } else { format!("{label} ({})", texts().unavailable) };
+        chip(SharedString::from(format!("{group}:{key}")), label, Some(self.iface_color(key)), on)
     }
 
     fn rule_editor(&self, id: &str, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let t = texts();
         let rule = self.config.rules.get(id).cloned().unwrap_or_default();
         let automatic = rule.is_default();
         let usage = self.monitor.usage.get(id);
 
         let mut networks = div().flex().flex_wrap().gap_2().child(
-            chip("net-default", "Par défaut", None, automatic).on_click(cx.listener(|this, _, _, cx| {
+            chip("net-default", t.default, None, automatic).on_click(cx.listener(|this, _, _, cx| {
                 this.edit_rule(cx, |r| {
                     r.blocked = false;
                     r.interfaces.clear();
@@ -489,7 +492,7 @@ impl NetPick {
             })));
         }
         networks =
-            networks.child(chip("net-block", "Bloquer", None, rule.blocked).on_click(cx.listener(|this, _, _, cx| {
+            networks.child(chip("net-block", t.block, None, rule.blocked).on_click(cx.listener(|this, _, _, cx| {
                 this.edit_rule(cx, |r| {
                     r.blocked = true;
                     r.interfaces.clear();
@@ -498,13 +501,13 @@ impl NetPick {
 
         let spread = (rule.interfaces.len() > 1).then(|| {
             let options = [
-                (Spread::PerServer, "Par serveur", "Chaque serveur est toujours joint par la même interface. Évite les déconnexions des sites qui surveillent l'adresse IP."),
-                (Spread::PerConnection, "Par connexion", "Chaque nouvelle connexion change d'interface. Idéal pour cumuler les débits d'un téléchargement en plusieurs parties."),
-                (Spread::Priority, "Par priorité", "La première interface choisie sert seule ; les suivantes prennent le relais si elle ne répond plus."),
+                (Spread::PerServer, t.by_server, t.by_server_help),
+                (Spread::PerConnection, t.by_connection, t.by_connection_help),
+                (Spread::Priority, t.by_priority, t.by_priority_help),
             ];
             let help = options.iter().find(|o| o.0 == rule.spread).map_or("", |o| o.2);
             card()
-                .child(title("Répartition entre les interfaces"))
+                .child(title(t.sharing))
                 .child(div().flex().flex_wrap().gap_2().children(options.map(|(value, label, _)| {
                     chip(label, label, None, rule.spread == value)
                         .on_click(cx.listener(move |this, _, _, cx| this.edit_rule(cx, |r| r.spread = value)))
@@ -514,40 +517,33 @@ impl NetPick {
 
         let safety = (!rule.interfaces.is_empty()).then(|| {
             let mut fallback = div().flex().flex_wrap().gap_2().child(
-                chip("fb-none", "Aucun", None, rule.fallback.is_none())
+                chip("fb-none", t.none, None, rule.fallback.is_none())
                     .on_click(cx.listener(|this, _, _, cx| this.edit_rule(cx, |r| r.fallback = None))),
             );
             let keep: Vec<_> = rule.fallback.iter().cloned().collect();
             for key in self.choices(&keep).into_iter().filter(|k| !rule.interfaces.contains(k)) {
                 let on = rule.fallback.as_ref() == Some(&key);
-                fallback = fallback.child(self.iface_chip("fb", &key, on).on_click(cx.listener(move |this, _, _, cx| {
-                    let key = key.clone();
-                    this.edit_rule(cx, |r| r.fallback = Some(key))
-                })));
+                fallback =
+                    fallback.child(self.iface_chip("fb", &key, on).on_click(cx.listener(move |this, _, _, cx| {
+                        let key = key.clone();
+                        this.edit_rule(cx, |r| r.fallback = Some(key))
+                    })));
             }
             card()
-                .child(title("Si ces interfaces sont indisponibles"))
-                .child(muted("Interface de secours"))
+                .child(title(if rule.interfaces.len() > 1 { t.if_these_unavailable } else { t.if_this_unavailable }))
+                .child(muted(t.fallback_interface))
                 .child(fallback)
                 .child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_3()
-                        .child(setting(
-                            "Kill switch",
-                            "Couper l'application plutôt que d'utiliser une interface non choisie ici. Désactivé, elle repasse sur l'interface par défaut.",
-                        ))
-                        .child(
-                            toggle("kill", rule.kill_switch)
-                                .on_click(cx.listener(|this, _, _, cx| this.edit_rule(cx, |r| r.kill_switch ^= true))),
-                        ),
+                    div().flex().items_center().gap_3().child(setting(t.kill_switch, t.kill_switch_help)).child(
+                        toggle("kill", rule.kill_switch)
+                            .on_click(cx.listener(|this, _, _, cx| this.edit_rule(cx, |r| r.kill_switch ^= true))),
+                    ),
                 )
         });
 
         let activity = usage.map(|usage| {
             card()
-                .child(title("Activité"))
+                .child(title(t.activity))
                 .children(usage.links.iter().map(|l| {
                     div()
                         .flex()
@@ -555,25 +551,23 @@ impl NetPick {
                         .gap_3()
                         .child(dot(self.iface_color(&l.iface)))
                         .child(div().flex_1().min_w_0().truncate().text_sm().child(self.iface_label(&l.iface)))
-                        .child(muted(format!("{} connexion(s)", l.flows)).w(px(90.)))
+                        .child(muted((t.connections)(l.flows)).w(px(90.)))
                         .child(muted(format!("↓ {} ({})", rate(l.rx_rate), bytes(l.rx as f64))).w(px(150.)))
                         .child(muted(format!("↑ {} ({})", rate(l.tx_rate), bytes(l.tx as f64))).w(px(150.)))
                 }))
-                .when(usage.blocked > 0, |d| d.child(muted(format!("✕ {} connexion(s) bloquée(s)", usage.blocked))))
+                .when(usage.blocked > 0, |d| d.child(muted(format!("✕ {}", (t.blocked_connections)(usage.blocked)))))
         });
 
         scroll_page("rule")
             .child(div().text_xl().child(self.app_name(id)))
             .child(muted(id.to_owned()))
-            .child(
-                card().child(title("Réseau")).child(muted("Choisissez une ou plusieurs interfaces.")).child(networks),
-            )
+            .child(card().child(title(t.network)).child(muted(t.choose_interfaces)).child(networks))
             .children(spread)
             .children(safety)
             .children(activity)
     }
 
-    // --- Réglages -----------------------------------------------------------
+    // --- Settings -----------------------------------------------------------
 
     fn default_picker(
         &self,
@@ -600,27 +594,25 @@ impl NetPick {
     }
 
     pub(super) fn settings(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let t = texts();
         let config = &self.config;
         scroll_page("settings")
+            .child(card().child(title(t.default_interface)).child(muted(t.default_interface_help)).child(
+                self.default_picker(
+                    "default",
+                    t.chosen_by_system,
+                    config.default_iface.as_ref(),
+                    |c, key| c.default_iface = key,
+                    cx,
+                ),
+            ))
             .child(
                 card()
-                    .child(title("Interface par défaut"))
-                    .child(muted("Utilisée par toutes les applications sans règle."))
-                    .child(self.default_picker(
-                        "default",
-                        "Choix du système",
-                        config.default_iface.as_ref(),
-                        |c, key| c.default_iface = key,
-                        cx,
-                    )),
-            )
-            .child(
-                card()
-                    .child(title("Si elle est indisponible"))
-                    .child(muted("Interface de secours"))
+                    .child(title(t.if_this_unavailable))
+                    .child(muted(t.fallback_interface))
                     .child(self.default_picker(
                         "default-fb",
-                        "Aucune",
+                        t.none,
                         config.default_fallback.as_ref(),
                         |c, key| c.default_fallback = key,
                         cx,
@@ -630,10 +622,7 @@ impl NetPick {
                             .flex()
                             .items_center()
                             .gap_3()
-                            .child(setting(
-                                "Kill switch général",
-                                "Couper Internet plutôt que d'utiliser une autre interface que celles choisies ci-dessus.",
-                            ))
+                            .child(setting(t.general_kill_switch, t.general_kill_switch_help))
                             .child(toggle("default-kill", config.default_kill_switch).on_click(
                                 cx.listener(|this, _, _, cx| this.edit(cx, |c| c.default_kill_switch ^= true)),
                             )),
@@ -641,25 +630,13 @@ impl NetPick {
             )
             .child(
                 card().child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_3()
-                        .child(setting(
-                            "Garder les règles actives en arrière-plan",
-                            "Les règles restent appliquées après la fermeture de NetPick. Rouvrez l'application pour les désactiver.",
-                        ))
-                        .child(
-                            toggle("keep", config.keep_engine)
-                                .on_click(cx.listener(|this, _, _, cx| this.edit(cx, |c| c.keep_engine ^= true))),
-                        ),
+                    div().flex().items_center().gap_3().child(setting(t.keep_rules, t.keep_rules_help)).child(
+                        toggle("keep", config.keep_engine)
+                            .on_click(cx.listener(|this, _, _, cx| this.edit(cx, |c| c.keep_engine ^= true))),
+                    ),
                 ),
             )
-            .child(muted(
-                "Les connexions vers le réseau local et celles d'applications qui choisissent elles-mêmes leur interface ne sont pas concernées par les règles.",
-            ))
-            .child(muted(
-                "Les noms de domaine (DNS) sont résolus par le système pour toutes les applications : ces requêtes suivent l'interface par défaut, même quand une application a son kill switch.",
-            ))
+            .child(muted(t.local_network_note))
+            .child(muted(t.dns_note))
     }
 }

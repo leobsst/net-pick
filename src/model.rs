@@ -1,22 +1,24 @@
-//! Configuration persistée et types partagés entre l'interface et le moteur.
+//! Saved configuration and types shared by the interface and the engine.
 
 use std::{collections::BTreeMap, fs, path::PathBuf};
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
-/// Nom BSD (`en0`) sur macOS, GUID de l'adaptateur sur Windows.
+use crate::i18n::texts;
+
+/// BSD name (`en0`) on macOS, GUID of the adapter on Windows.
 pub type IfaceKey = String;
-/// Chemin du bundle `.app` ou de l'exécutable.
+/// Path of the `.app` bundle or of the executable.
 pub type AppId = String;
 
-/// Désigne le premier VPN actif. Les noms `utunN` changent à chaque connexion
-/// sur macOS : une règle doit pouvoir viser « le VPN » sans dépendre du numéro.
+/// Stands for the first active VPN. `utunN` names change on every connection on
+/// macOS: a rule must be able to target "the VPN" whatever its number.
 pub const ANY_VPN: &str = "vpn:any";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Kind {
-    // L'ordre sert de préférence pour le dernier recours.
+    // The order is the preference for the last resort.
     Ethernet,
     Wifi,
     UsbTether,
@@ -31,11 +33,11 @@ impl Kind {
         match self {
             Kind::Ethernet => "Ethernet",
             Kind::Wifi => "Wi-Fi",
-            Kind::UsbTether => "Partage USB",
-            Kind::Cellular => "Cellulaire",
+            Kind::UsbTether => texts().usb_tethering,
+            Kind::Cellular => texts().cellular,
             Kind::Bluetooth => "Bluetooth",
             Kind::Vpn => "VPN",
-            Kind::Other => "Autre",
+            Kind::Other => texts().other_kind,
         }
     }
 }
@@ -47,15 +49,15 @@ pub struct KnownIface {
     pub kind: Kind,
 }
 
-/// Répartition des connexions quand une application a plusieurs interfaces.
+/// How connections are shared when an app has several interfaces.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Spread {
-    /// Chaque nouvelle connexion passe à l'interface suivante.
+    /// Each new connection moves on to the next interface.
     PerConnection,
-    /// Un même serveur est toujours joint par la même interface.
+    /// A given server is always reached through the same interface.
     #[default]
     PerServer,
-    /// La première interface disponible de la liste est utilisée.
+    /// The first available interface in the list is used.
     Priority,
 }
 
@@ -79,19 +81,19 @@ impl AppRule {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
-    /// `None` : suivre la route par défaut du système.
+    /// `None`: follow the system's default route.
     pub default_iface: Option<IfaceKey>,
     pub default_fallback: Option<IfaceKey>,
     pub default_kill_switch: bool,
-    /// Laisser le moteur appliquer les règles après la fermeture de la fenêtre.
+    /// Let the engine apply the rules after the window is closed.
     pub keep_engine: bool,
     pub rules: BTreeMap<AppId, AppRule>,
-    /// Interfaces déjà vues. L'ordre fixe aussi leur couleur.
+    /// Interfaces seen so far. The order also sets their color.
     pub known: Vec<KnownIface>,
 }
 
 pub fn data_dir() -> Result<PathBuf> {
-    let dir = dirs::config_dir().context("dossier de configuration introuvable")?.join("NetPick");
+    let dir = dirs::config_dir().context(texts().no_config_folder)?.join("NetPick");
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }
@@ -101,7 +103,7 @@ impl Config {
         let path = data_dir()?.join("config.json");
         match fs::read(&path) {
             Ok(bytes) => {
-                serde_json::from_slice(&bytes).with_context(|| format!("configuration illisible : {}", path.display()))
+                serde_json::from_slice(&bytes).with_context(|| (texts().unreadable_config)(&path.to_string_lossy()))
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
             Err(e) => Err(e.into()),

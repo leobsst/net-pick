@@ -1,4 +1,4 @@
-//! Table des sockets de l'hôte : qui possède quel port, et par quelle adresse.
+//! Table of the host's sockets: who owns which port, and through which address.
 
 use std::net::IpAddr;
 
@@ -11,8 +11,8 @@ pub struct Sock {
     pub established: bool,
 }
 
-/// Sockets TCP et UDP visibles. Sans privilège, macOS ne montre que celles de
-/// l'utilisateur courant.
+/// Visible TCP and UDP sockets. Without privileges, macOS only shows those of the
+/// current user.
 #[cfg(target_os = "macos")]
 pub fn scan() -> Vec<Sock> {
     use libproc::{
@@ -25,9 +25,9 @@ pub fn scan() -> Vec<Sock> {
 
     let mut socks = Vec::new();
     for pid in pids_by_type(ProcFilter::All).unwrap_or_default() {
-        // Processus terminé ou protégé, socket refermée : on passe au suivant.
+        // Process ended or protected, socket closed: move on to the next one.
         let Ok(process) = pidinfo::<BSDInfo>(pid as i32, 0) else { continue };
-        // Marge pour les fichiers ouverts entre les deux appels.
+        // Margin for the files opened between the two calls.
         let Ok(fds) = listpidinfo::<ListFDs>(pid as i32, process.pbi_nfiles as usize + 32) else { continue };
         for fd in fds.iter().filter(|fd| fd.proc_fdtype == ProcFDType::Socket as u32) {
             let Ok(socket) = pidfdinfo::<SocketFDInfo>(pid as i32, fd.proc_fd) else { continue };
@@ -45,8 +45,8 @@ pub fn scan() -> Vec<Sock> {
 #[cfg(target_os = "macos")]
 fn inet(socket: &libproc::net_info::SocketInfo) -> Option<(bool, libproc::net_info::InSockInfo, Option<i32>)> {
     use libproc::net_info::SocketInfoKind;
-    // SAFETY : `soi_kind` indique le membre de l'union rempli par le noyau. Une
-    // socket TCP en cours de fermeture peut n'être que de type `In`.
+    // SAFETY: `soi_kind` tells which member of the union the kernel filled. A TCP
+    // socket being closed may only be of the `In` kind.
     match SocketInfoKind::from(socket.soi_kind) {
         SocketInfoKind::Tcp => {
             let tcp = unsafe { socket.soi_proto.pri_tcp };
@@ -59,13 +59,13 @@ fn inet(socket: &libproc::net_info::SocketInfo) -> Option<(bool, libproc::net_in
     }
 }
 
-/// `insi_vflag` et non la famille de la socket : une socket IPv6 double pile qui
-/// parle IPv4 (Java, Go...) range son adresse au format IPv4.
+/// `insi_vflag`, not the socket family: a dual-stack IPv6 socket that speaks IPv4
+/// (Java, Go...) stores its address in IPv4 form.
 #[cfg(target_os = "macos")]
 fn local_addr(info: &libproc::net_info::InSockInfo) -> IpAddr {
     use std::net::{Ipv4Addr, Ipv6Addr};
     const INI_IPV4: u8 = 0x1;
-    // SAFETY : les deux membres sont de simples octets, toujours initialisés.
+    // SAFETY: both members are plain bytes, always initialized.
     if info.insi_vflag & INI_IPV4 != 0 {
         IpAddr::V4(Ipv4Addr::from(u32::from_be(unsafe { info.insi_laddr.ina_46.i46a_addr4.s_addr })))
     } else {
@@ -85,7 +85,7 @@ pub fn scan() -> Vec<Sock> {
             ProtocolSocketInfo::Tcp(t) => (true, t.state == TcpState::Established),
             ProtocolSocketInfo::Udp(_) => (false, false),
         };
-        // Une socket double pile affiche ses adresses IPv4 sous forme `::ffff:`.
+        // A dual-stack socket shows its IPv4 addresses in `::ffff:` form.
         let local = info.local_addr().to_canonical();
         for &pid in &info.associated_pids {
             socks.push(Sock { tcp, local, port: info.local_port(), pid, established });
@@ -100,8 +100,8 @@ mod tests {
 
     use socket2::{Domain, Socket, Type};
 
-    /// Java et Go ouvrent des sockets IPv6 même pour parler IPv4. Mal lues,
-    /// l'application serait inconnue et échapperait à sa règle.
+    /// Java and Go open IPv6 sockets even to speak IPv4. If they were misread, the
+    /// app would be unknown and escape its rule.
     #[test]
     fn a_dual_stack_socket_is_listed_with_its_ipv4_address() {
         let server = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -112,7 +112,7 @@ mod tests {
         let port = client.local_addr().unwrap().as_socket().unwrap().port();
 
         let found = super::scan().into_iter().find(|s| s.tcp && s.port == port && s.pid == std::process::id());
-        let found = found.expect("socket absente de la table");
+        let found = found.expect("socket missing from the table");
         assert_eq!(found.local, "127.0.0.1".parse::<std::net::IpAddr>().unwrap());
         assert!(found.established);
     }

@@ -1,5 +1,5 @@
-//! Lit la carte virtuelle et n'admet dans la pile IP que les connexions
-//! autorisées, avant même que l'application ne les croie établies.
+//! Reads the virtual adapter and only lets allowed connections into the IP stack,
+//! before the app even believes they are established.
 
 use std::{
     collections::HashMap,
@@ -21,12 +21,13 @@ use super::{
 };
 use crate::{
     apps::App,
+    i18n::texts,
     policy::{Exit, Verdict},
 };
 
-/// Paquets UDP retenus pendant l'identification de l'application.
+/// UDP packets held while the app is being identified.
 const MAX_WAITING: usize = 32;
-/// Durée d'un refus UDP, pour ne pas réexaminer chaque datagramme.
+/// How long a UDP refusal lasts, so as not to examine every datagram again.
 const REFUSAL_TTL: Duration = Duration::from_secs(2);
 
 #[derive(Clone)]
@@ -54,14 +55,14 @@ impl Gates {
 
     pub fn close(&self, key: &FlowKey) {
         let mut gates = self.0.lock().unwrap();
-        // Une nouvelle connexion a pu réutiliser les mêmes ports entre-temps.
+        // A new connection may have reused the same ports in the meantime.
         if matches!(gates.get(key), Some(Gate::Open(_))) {
             gates.remove(key);
         }
     }
 }
 
-/// Origine des paquets : la carte virtuelle, ou un canal dans les tests.
+/// Where packets come from: the virtual adapter, or a channel in the tests.
 pub trait PacketSource: Send + 'static {
     fn next(&mut self) -> impl Future<Output = io::Result<Vec<u8>>> + Send;
 }
@@ -88,7 +89,7 @@ pub async fn pump(
     loop {
         let packet = match source.next().await {
             Ok(packet) => packet,
-            Err(e) => return anyhow::Error::new(e).context("la carte virtuelle a disparu"),
+            Err(e) => return anyhow::Error::new(e).context(texts().adapter_lost),
         };
 
         if swept.elapsed() > REFUSAL_TTL {
@@ -98,7 +99,7 @@ pub async fn pump(
 
         let Some(open) = packet::opening(&packet) else {
             if to_stack.send(packet).await.is_err() {
-                return anyhow::anyhow!("la pile réseau s'est arrêtée");
+                return anyhow::anyhow!(texts().stack_stopped);
             }
             continue;
         };
@@ -112,7 +113,7 @@ pub async fn pump(
                     continue;
                 }
                 Some(Gate::Refused(at)) if at.elapsed() < REFUSAL_TTL => continue,
-                // Datagramme d'un échange déjà admis.
+                // Datagram of an exchange already let in.
                 Some(Gate::Open(_)) if open.syn.is_none() => Some(packet),
                 _ => {
                     gates.insert(open.key, Gate::Waiting(vec![packet]));
@@ -123,7 +124,7 @@ pub async fn pump(
         match forward {
             Some(packet) => {
                 if to_stack.send(packet).await.is_err() {
-                    return anyhow::anyhow!("la pile réseau s'est arrêtée");
+                    return anyhow::anyhow!(texts().stack_stopped);
                 }
             }
             None => {
@@ -153,7 +154,7 @@ async fn admit(
         let mut gates = shared.gates.0.lock().unwrap();
         let next = match verdict {
             Verdict::Use(exits) => Some(Gate::Open(Admission { app, exits })),
-            // Un refus TCP est immédiat et complet : rien à mémoriser.
+            // A TCP refusal is immediate and complete: nothing to remember.
             Verdict::Block | Verdict::Refuse => open.syn.is_none().then(|| Gate::Refused(Instant::now())),
         };
         let admitted = matches!(next, Some(Gate::Open(_)));
@@ -179,8 +180,8 @@ async fn admit(
     }
 }
 
-/// Présente nos canaux à la pile IP comme une carte : une lecture ou une
-/// écriture correspond à un paquet entier.
+/// Presents our channels to the IP stack as an adapter: a read or a write matches
+/// a whole packet.
 pub struct StackPort {
     rx: mpsc::Receiver<Vec<u8>>,
     tx: mpsc::UnboundedSender<Vec<u8>>,

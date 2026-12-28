@@ -1,9 +1,8 @@
-//! Décision de routage : fonctions pures, sans accès au système.
+//! Routing decision: pure functions, no system access.
 //!
-//! Une politique est une suite de niveaux. Le premier niveau qui contient une
-//! interface disponible est « actif » ; les suivants ne servent que si la
-//! connexion échoue. Quand le kill switch est actif, la suite s'arrête avant
-//! les interfaces que l'utilisateur n'a pas choisies.
+//! A policy is a series of tiers. The first tier with an available interface is
+//! "active"; the next ones are only used if the connection fails. With the kill
+//! switch, the series stops before the interfaces the user didn't choose.
 
 use crate::{
     apps::App,
@@ -15,17 +14,17 @@ use crate::{
 pub struct Exit {
     pub key: IfaceKey,
     pub index: u32,
-    /// Appartient au niveau actif (faux pour un secours).
+    /// Belongs to the active tier (false for a fallback).
     pub primary: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Verdict {
     Use(Vec<Exit>),
-    /// Aucune interface autorisée n'est disponible, ou application bloquée.
+    /// No allowed interface is available, or the app is blocked.
     Block,
-    /// L'interface active ne gère pas cette famille d'adresses. On refuse au
-    /// lieu de passer ailleurs : l'application réessaie en IPv4 et rien ne fuit.
+    /// The active interface doesn't handle this address family. Refuse rather than
+    /// go elsewhere: the app retries over IPv4 and nothing leaks.
     Refuse,
 }
 
@@ -41,8 +40,8 @@ impl<'a> Net<'a> {
         app?.ids().find_map(|id| rules.get_key_value(id).filter(|(_, r)| !r.is_default()).map(|(k, r)| (k.as_str(), r)))
     }
 
-    /// Connexion dont le processus est introuvable. Elle vient peut-être d'une
-    /// application protégée : dès qu'il en existe une, mieux vaut refuser.
+    /// Connection whose process can't be found. It may come from a protected app: as
+    /// soon as there is one, better to refuse.
     pub fn allows_unidentified(&self) -> bool {
         !self.config.rules.values().any(|r| r.kill_switch || r.blocked)
     }
@@ -69,7 +68,7 @@ impl<'a> Net<'a> {
         tiers
     }
 
-    /// `seed` choisit l'interface de départ quand il y en a plusieurs.
+    /// `seed` picks the starting interface when there are several.
     pub fn decide(&self, app: Option<&App>, v6: bool, seed: impl FnOnce(Spread) -> usize) -> Verdict {
         let mut spread = Spread::Priority;
         let tiers = match self.rule_for(app) {
@@ -108,8 +107,8 @@ impl<'a> Net<'a> {
         Verdict::Use(exits)
     }
 
-    /// Une connexion ouverte reste-t-elle conforme après un changement ?
-    /// `degraded` : établie sur un secours car le niveau actif ne répondait pas.
+    /// Does an open connection still comply after a change?
+    /// `degraded`: made on a fallback because the active tier didn't respond.
     pub fn still_valid(&self, app: Option<&App>, v6: bool, index: u32, degraded: bool) -> bool {
         match self.decide(app, v6, |_| 0) {
             Verdict::Use(exits) => exits.iter().any(|e| e.index == index && (e.primary || degraded)),

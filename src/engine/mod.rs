@@ -1,9 +1,9 @@
-//! Moteur privilégié.
+//! Privileged engine.
 //!
-//! Le trafic sortant de l'hôte arrive dans une carte virtuelle. Pour chaque
-//! nouvelle connexion, `gate` retrouve l'application et applique la politique ;
-//! `proxy` rouvre ensuite la connexion depuis une socket liée à l'interface
-//! retenue. Quand le moteur s'arrête, la carte et ses routes disparaissent.
+//! The host's outgoing traffic arrives in a virtual adapter. For each new
+//! connection, `gate` finds the app and applies the policy; `proxy` then reopens
+//! the connection from a socket bound to the chosen interface. When the engine
+//! stops, the adapter and its routes disappear.
 
 mod egress;
 mod gate;
@@ -24,21 +24,22 @@ use tokio::{
 };
 
 use crate::{
+    i18n::{self, texts},
     ipc::{FromEngine, Session, ToEngine, line},
     netif::{self, TUN_V4, TUN_V6},
 };
 use state::Shared;
 
 const MTU: u16 = 1500;
-/// Minimum recommandé par la RFC 5382. Par défaut la pile couperait au bout de
-/// 60 s les connexions calmes mais vivantes (SSH, WebSocket...).
+/// Minimum recommended by RFC 5382. By default, the stack would cut quiet but live
+/// connections (SSH, WebSocket...) after 60 s.
 const TCP_IDLE: Duration = Duration::from_secs(2 * 3600 + 4 * 60);
 const TICK: Duration = Duration::from_secs(1);
 
 pub fn run(session: &Path) -> Result<()> {
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     let result = runtime.block_on(serve(session));
-    // Ne pas attendre les tâches bloquantes : la carte doit disparaître aussitôt.
+    // Don't wait for blocking tasks: the adapter must disappear at once.
     runtime.shutdown_background();
     result
 }
@@ -58,7 +59,7 @@ async fn serve(session: &Path) -> Result<()> {
     });
 
     loop {
-        // Si l'interface plante, les règles restent en vigueur et on la guette.
+        // If the interface crashes, the rules stay in force and we watch for it.
         match connect(session).await {
             Ok(link) => {
                 if control(link, &shared, &failed_tx, &mut failed, &mut running).await? {
@@ -77,6 +78,7 @@ async fn serve(session: &Path) -> Result<()> {
 
 async fn connect(path: &Path) -> Result<BufReader<TcpStream>> {
     let session = Session::read(path)?;
+    i18n::set(session.language);
     let attempt = async {
         let mut link = BufReader::new(TcpStream::connect(("127.0.0.1", session.port)).await?);
         link.write_all(&line(&FromEngine::Hello { token: session.engine_token })).await?;
@@ -84,13 +86,13 @@ async fn connect(path: &Path) -> Result<BufReader<TcpStream>> {
         link.read_line(&mut reply).await?;
         match serde_json::from_str(&reply)? {
             ToEngine::Hello { token } if token == session.gui_token => Ok(link),
-            _ => bail!("interface non reconnue"),
+            _ => bail!("unknown interface"),
         }
     };
-    timeout(Duration::from_secs(3), attempt).await.context("interface muette")?
+    timeout(Duration::from_secs(3), attempt).await.context("the interface didn't respond")?
 }
 
-/// Sert l'interface jusqu'à sa déconnexion. `true` : arrêt demandé.
+/// Serves the interface until it disconnects. `true`: stop requested.
 async fn control(
     link: BufReader<TcpStream>,
     shared: &Arc<Shared>,
@@ -135,9 +137,9 @@ async fn control(
 
 async fn start(shared: &Arc<Shared>, failed: mpsc::UnboundedSender<anyhow::Error>) -> Result<()> {
     if netif::tun_exists() {
-        bail!("un moteur NetPick est déjà actif");
+        bail!(texts().engine_already_running);
     }
-    // L'état de l'hôte doit être connu avant de détourner le premier paquet.
+    // The state of the host must be known before the first packet is redirected.
     shared.refresh_host().await;
 
     let builder = || {
@@ -148,8 +150,8 @@ async fn start(shared: &Arc<Shared>, failed: mpsc::UnboundedSender<anyhow::Error
     };
     let device = match builder().ipv6(TUN_V6, 126u8).build_async() {
         Ok(device) => device,
-        // IPv6 peut être désactivé sur l'hôte.
-        Err(_) => builder().build_async().context("création de la carte virtuelle impossible")?,
+        // IPv6 may be disabled on the host.
+        Err(_) => builder().build_async().context(texts().adapter_failed)?,
     };
     let device = Arc::new(device);
     let tun = routes::Tun { name: device.name()?, index: device.if_index()? };
@@ -159,22 +161,20 @@ async fn start(shared: &Arc<Shared>, failed: mpsc::UnboundedSender<anyhow::Error
     let writer = device.clone();
     tokio::spawn(async move {
         while let Some(packet) = from_stack.recv().await {
-            // Un paquet perdu ici sera retransmis comme sur un vrai réseau.
+            // A packet lost here is sent again, as on a real network.
             let _ = writer.send(&packet).await;
         }
     });
     relay(gate::Device { device, buf: vec![0; 65536] }, to_device, shared, failed)?;
 
     let route_tun = tun.clone();
-    tokio::task::spawn_blocking(move || routes::capture(&route_tun))
-        .await?
-        .context("installation des routes impossible")?;
+    tokio::task::spawn_blocking(move || routes::capture(&route_tun)).await?.context(texts().routes_failed)?;
     shared.set_tun(tun);
     Ok(())
 }
 
-/// Branche la lecture de la carte sur le filtre, la pile IP et le relais. Les
-/// paquets de retour sont envoyés à `to_device`.
+/// Connects the reading of the adapter to the filter, the IP stack and the relay.
+/// Return packets are sent to `to_device`.
 fn relay(
     source: impl gate::PacketSource,
     to_device: mpsc::UnboundedSender<Vec<u8>>,
@@ -222,7 +222,7 @@ mod tests {
 
     const CLIENT: ([u8; 4], u16) = ([198, 18, 77, 1], 50_000);
 
-    /// Moteur dont la seule interface de sortie est la boucle locale.
+    /// Engine whose only outgoing interface is the loopback.
     struct Bench {
         shared: Arc<Shared>,
         to_engine: mpsc::UnboundedSender<Vec<u8>>,
@@ -261,7 +261,7 @@ mod tests {
             self.to_engine.send(packet).unwrap();
         }
 
-        /// Prochain segment reçu par l'application : en-tête et contenu.
+        /// Next segment received by the app: header and content.
         async fn segment<R>(&mut self, read: impl Fn(&TcpHeaderSlice, &[u8]) -> Option<R>) -> R {
             loop {
                 let packet = timeout(Duration::from_secs(5), self.from_engine.recv()).await.unwrap().unwrap();
@@ -290,7 +290,7 @@ mod tests {
             peer.read_exact(&mut request).await.unwrap();
             assert_eq!(&request, b"ping");
             peer.write_all(b"pong!").await.unwrap();
-            // Garder la connexion ouverte pendant la lecture des compteurs.
+            // Keep the connection open while the counters are read.
             tokio::time::sleep(Duration::from_secs(10)).await;
         });
 

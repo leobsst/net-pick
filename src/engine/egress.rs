@@ -1,4 +1,4 @@
-//! Sockets de sortie liées à une interface précise.
+//! Outgoing sockets bound to a specific interface.
 
 use std::{io, net::SocketAddr, num::NonZeroU32, time::Duration};
 
@@ -22,7 +22,7 @@ fn bind(socket: &Socket, v6: bool, index: NonZeroU32) -> io::Result<()> {
     use windows_sys::Win32::Networking::WinSock::{
         IP_UNICAST_IF, IPPROTO_IP, IPPROTO_IPV6, IPV6_UNICAST_IF, setsockopt,
     };
-    // IPv4 attend l'index en ordre réseau, IPv6 en ordre machine.
+    // IPv4 expects the index in network order, IPv6 in host order.
     let (level, option, value) = if v6 {
         (IPPROTO_IPV6, IPV6_UNICAST_IF, index.get())
     } else {
@@ -52,7 +52,7 @@ pub async fn udp(dst: SocketAddr, index: u32) -> io::Result<UdpSocket> {
     Ok(socket)
 }
 
-/// Relaie un ping IPv4 et renvoie le message ICMP de réponse. Bloquant.
+/// Relays an IPv4 ping and returns the ICMP reply. Blocking.
 pub fn ping(dst: SocketAddr, index: u32, request: &[u8]) -> io::Result<Vec<u8>> {
     use std::io::Read;
     let mut socket = open(false, Type::RAW, Protocol::ICMPV4, index)?;
@@ -69,7 +69,7 @@ pub fn ping(dst: SocketAddr, index: u32, request: &[u8]) -> io::Result<Vec<u8>> 
         let n = socket.read(&mut buf)?;
         let header = usize::from(buf[0] & 0xf) * 4;
         let Some(reply) = buf[..n].get(header..) else { continue };
-        // Type 0 = réponse ; mêmes identifiant et numéro de séquence.
+        // Type 0 = reply; same identifier and sequence number.
         if reply.len() >= 8 && reply[0] == 0 && reply[4..8] == request[4..8] {
             return Ok(reply.to_vec());
         }

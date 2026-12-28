@@ -1,4 +1,4 @@
-//! État partagé du moteur : politique, hôte, connexions et compteurs.
+//! Shared state of the engine: policy, host, connections and counters.
 
 use std::{
     collections::HashMap,
@@ -16,6 +16,7 @@ use tokio::sync::Notify;
 use super::{gate::Gates, resolver::Resolver, routes};
 use crate::{
     apps::App,
+    i18n::texts,
     ipc::{AppUsage, LinkUsage, Status},
     model::{AppId, Config, IfaceKey, Spread},
     netif::{self, Host},
@@ -73,7 +74,7 @@ struct Stats {
     sampled: Option<Instant>,
 }
 
-/// Connexion en cours ; se retire des registres quand elle est abandonnée.
+/// Current connection; leaves the registries when it is dropped.
 pub struct Flow {
     shared: Arc<Shared>,
     id: u64,
@@ -123,7 +124,7 @@ impl Shared {
             policy.host = host;
         }
         self.cut_invalid();
-        // Un changement de réseau peut avoir emporté nos routes.
+        // A network change may have taken our routes away.
         let tun = self.tun.lock().unwrap().clone();
         if let Some(tun) = tun {
             let _ = tokio::task::spawn_blocking(move || routes::capture(&tun)).await;
@@ -157,8 +158,8 @@ impl Shared {
         })
     }
 
-    /// Ferme les connexions que la politique n'autorise plus, pour que les
-    /// applications se reconnectent par la bonne interface.
+    /// Closes the connections the policy no longer allows, so that the apps
+    /// reconnect through the right interface.
     fn cut_invalid(&self) {
         let active = self.active.lock().unwrap();
         self.with_net(|net| {
@@ -170,9 +171,9 @@ impl Shared {
         });
     }
 
-    /// Identifiant et nom sous lesquels compter le trafic.
+    /// Identifier and name to count the traffic under.
     fn label(&self, app: Option<&App>) -> (AppId, String) {
-        let Some(app) = app else { return ("?".into(), "Processus inconnu".into()) };
+        let Some(app) = app else { return ("?".into(), texts().unknown_process.into()) };
         self.with_net(|net| match net.rule_for(Some(app)) {
             Some((id, rule)) if id != app.id => (id.to_owned(), rule.name.clone()),
             _ => (app.id.clone(), app.name.clone()),
@@ -193,8 +194,8 @@ impl Shared {
         let flow =
             Flow { shared: self.clone(), id: self.next_id.fetch_add(1, Relaxed), counter, cancel: Arc::default() };
         let active = Active { app, v6, index: exit.index, degraded: !exit.primary, cancel: flow.cancel.clone() };
-        // La politique a pu changer pendant la connexion : on revérifie une fois
-        // inscrit, sinon `cut_invalid` aurait pu manquer ce flux.
+        // The policy may have changed while connecting: check again once registered,
+        // or `cut_invalid` could have missed this flow.
         let valid = {
             let mut registry = self.active.lock().unwrap();
             let valid = self.with_net(|net| net.still_valid(active.app.as_ref(), v6, active.index, active.degraded));

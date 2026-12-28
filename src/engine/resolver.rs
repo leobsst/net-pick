@@ -1,4 +1,4 @@
-//! Retrouve l'application qui possède une connexion.
+//! Finds the app that owns a connection.
 
 use std::{
     collections::HashMap,
@@ -13,7 +13,7 @@ use crate::{
     sockets::{self, Sock},
 };
 
-/// Un PID peut être réattribué : l'association n'est gardée que brièvement.
+/// A PID can be reassigned: the match is only kept briefly.
 const PID_TTL: Duration = Duration::from_secs(5);
 
 #[derive(Default)]
@@ -44,8 +44,8 @@ impl Resolver {
     async fn owner(&self, key: &FlowKey) -> Option<u32> {
         let asked = Instant::now();
         let mut table = self.table.lock().await;
-        // Un parcours commencé après notre demande voit forcément la socket :
-        // les demandes simultanées se partagent ainsi un seul parcours.
+        // A scan started after our request is bound to see the socket: simultaneous
+        // requests thus share a single scan.
         if table.scanned.is_none_or(|t| t < asked) {
             let scanned = Instant::now();
             let socks = tokio::task::spawn_blocking(sockets::scan).await.ok()?;
@@ -57,7 +57,7 @@ impl Resolver {
         }
         let candidates = table.ports.get(&(key.tcp, key.src.port()))?;
         let exact = candidates.iter().find(|s| s.local == key.src.ip());
-        // Une socket UDP non connectée n'a pas d'adresse locale précise.
+        // An unconnected UDP socket has no specific local address.
         exact.or_else(|| candidates.iter().find(|s| s.local.is_unspecified())).map(|s| s.pid)
     }
 
