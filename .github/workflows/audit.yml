@@ -1,0 +1,35 @@
+# The crates are audited against the RustSec advisories on every push to main, and on demand:
+#   - Cargo.lock must match Cargo.toml, and the downloaded crates must match its checksums;
+#   - any known vulnerability fails. Unmaintained, unsound or yanked crates are only reported.
+# When a run fails, update the crate (Dependabot opens the pull request), or, when no fixed version exists, decide in a
+# pull request to ignore that advisory in .cargo/audit.toml, with the reason.
+# The macOS app has no package dependency: the crates are those of the Windows version (docs/windows.md).
+name: audit
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        with:
+          tool: cargo-audit
+      # Downloads the crates without building them: no build script runs
+      - name: Lockfile and checksums
+        run: cargo fetch --locked
+      - name: Known vulnerabilities
+        run: cargo audit
