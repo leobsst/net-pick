@@ -33,7 +33,7 @@ libproc = "0.15"
 netstat2 = "0.11"
 # Le pilote Wintun signé (x64 et ARM64) est embarqué dans le binaire.
 tun-rs = { version = "2.8", features = ["async", "wintun-embed"] }
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_NetworkManagement_IpHelper",
     "Win32_NetworkManagement_Ndis",
